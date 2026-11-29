@@ -2,10 +2,406 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
     <id>https://JokerHin.github.io/RSS-Reader/index.html</id>
     <title>Kar Hin RSS Feed</title>
-    <updated>2026-11-29T11:30:38.053Z</updated>
+    <updated>2026-11-29T19:56:31.442Z</updated>
     <generator>osmosfeed 1.15.1</generator>
     <link rel="alternate" href="https://JokerHin.github.io/RSS-Reader/index.html"/>
     <link rel="self" href="https://JokerHin.github.io/RSS-Reader/feed.atom"/>
+    <entry>
+        <title type="html"><![CDATA[三丰云免费云服务器实测：新手排雷清单，每5天续期一次的点滴记录]]></title>
+        <id>https://dev.to/king010/san-feng-yun-mian-fei-yun-fu-wu-qi-shi-ce-xin-shou-pai-lei-qing-dan-mei-5tian-xu-qi-ci-de-dian-di-ji-lu-87i</id>
+        <link href="https://dev.to/king010/san-feng-yun-mian-fei-yun-fu-wu-qi-shi-ce-xin-shou-pai-lei-qing-dan-mei-5tian-xu-qi-ci-de-dian-di-ji-lu-87i"/>
+        <updated>2026-11-29T19:55:42.000Z</updated>
+        <summary type="html"><![CDATA[上一篇写续期的时候语气有点飘了，这里先纠正一句：不是“一劳永逸”，而是每5天手动续一次，每次点完延长5天。写这篇的由头很简单，一个多月下来踩的坑都集中在三件事上：提醒设置、备份清理、开机自启。这篇就把我这台机器上的实际操作摊开讲，顺手给刚上手的朋友排个雷。
+配置还是1核1G、5M带宽，系统是Debian 12。上面跑三样东西：FastAPI + PostgreSQL 后端、Nuxt3 SSR 前端、Redis 缓存。观测到的负载很稳定，CPU 偶尔冲到 75~80%，平时在低位晃；内存常驻 600MB 左右，PostgreSQL 占大头，Redis 给 32MB 上限就够；5M 带宽扛日常访问绰绰有余，页面 SSR 出来首屏加载没卡过。说清楚属性：这是轻量、实验、备用的机器，不是生产级高可用方案，别把要紧业务压上去。
+前两次续期我全靠手机日历，差点漏掉一次——当天出门没带手机。后来的做法是双保险：手机日历提前半天提醒；再加一个 crontab 任务，在机器上每天打印一行到期倒计时到日志文件，ssh 上去的时候顺手看一眼。5天一个周期，节奏其实很紧，别指望自己记得住。还有一个细节：续期要登录控制台手动点，续一次延长5天，没有自动续期选项，所以提醒这件事只能靠自己。累计续了七八次，只有一次是晚上十一点多才想起来，点完有效期立刻刷新，IP 和数据都没动。
+免费云服务器的系统盘不大，第一次装完 PostgreSQL 加 Nuxt 构建产物，磁盘就吃到七成。踩的坑是 Docker 镜像和旧日志一起堆，某天 pg_dump 直接失败。解决办法很土但管用：写个定时脚本，每周日凌晨把数据库导出成 sql.gz，只保留最近两份；docker system prune 和 journal 日志清理放同一个脚本里；Nuxt 的 .output 目录构建前先删旧的。内存 600MB 常驻也得盯着，PostgreSQL 的 shared_buffers 我压到 128MB，Redis 设了 maxmemory，不至于把 1G 的机器顶到 swap。顺便说一句，免费虚拟主机那边我也开了一个放静态页面，走 FTP 上传、数据库单独建、维护公告在面板里能看到，拿来练手挺合适。
+机器重启之后服务没起来，是我第三次踩的坑。一开始直接用 nohup 跑，重启即失联。后来换成 systemd 单元：FastAPI 和 Nuxt 各写一个 service，Restart=always，After=network.target postgresql.service；Redis 用系统自带的单元管着。改完做了一次重启验证，三个服务自己爬起来，前端能访问，接口返回正常。提醒一点：Nuxt3 SSR 启动比后端慢，systemd 里给 ExecStartPre 加个几秒 sleep，避免它先起来连不上后端。另外防火墙规则别忘放行 80，我那次就是自启成功了但外网打不开，查了十分钟才发现。
+续期机制透明：5天一次，手动点，没有隐藏条件
+成本为零，心理负担也低：不用绑卡、不用签到
+资源对得上账：流量统计和 nginx 日志能对上，没见暗扣
+环境齐全：Docker、Node、Python 都现成
+工单响应尚可：提过两次，一次 VNC 黑屏、一次防火墙疑问，都在两小时内给了回复
+重启验证过：自启脚本跑通之后，断电式重启也不慌
+数据没丢过：七八次续期下来，库和卷都在
+适合当实验场：折腾坏了重装就行，不心疼
+学生做课设、自学 Linux、托管静态博客和简历页、调 API、跑点定时小脚本，这类轻量场景它够用；想上生产或者要高可用的，绕道。想试的自己搜“三丰云”官网，实名后创建实例，第一件事设好续期提醒，第二件事把备份脚本和自启单元配好。新手建议先从免费虚拟主机摸熟面板操作，再过渡到免费云服务器，少踩一半的坑。]]></summary>
+        <author>
+            <name>King010</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[[BOSNIAN LANGUAGE] useState je jednako moćno kao i useReducer]]></title>
+        <id>https://dev.to/l0j0m/bosnian-language-usestate-je-jednako-mocno-kao-i-usereducer-5fdb</id>
+        <link href="https://dev.to/l0j0m/bosnian-language-usestate-je-jednako-mocno-kao-i-usereducer-5fdb"/>
+        <updated>2026-11-29T19:54:45.000Z</updated>
+        <summary type="html"><![CDATA[useState - objašenjenje
+
+
+Prema zvaničnoj React dokumentaciji, useState je kuka koja nam omogućava da dodajemo i mijenjamo stanja našim React komponentama.
+const [state, setState] = useState(initialState)
+
+initialState može sadržavati bilo kakve vrijednosti- od tekstualnog i numeričkog oblika do nizova i objekata.
+ const [formState, setFormState] = useState({
+    imeKorisnika: "",
+    prezimeKorisnika: "",
+    slika: null,
+    slikaKorisnika: null,
+  });
+  const [imgPreview, setImgPreview] = useState({
+    slikaPreview: null,
+    slikaKorisnikPreview: null,
+  });
+
+formState i imgPreview su varijable koje nose stanja (states) i mijenjaju se, dok su setFormState i setImgPreview setter funkcije koje upravljaju promjenama stanja, dakle postavljaju nova stanja (vrijednosti).
+React je specifičan…]]></summary>
+        <author>
+            <name>Maja</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Building a Sovereign AI Colony from a Smartphone]]></title>
+        <id>https://dev.to/thrumanshow/building-a-sovereign-ai-colony-from-a-smartphone-1oe1</id>
+        <link href="https://dev.to/thrumanshow/building-a-sovereign-ai-colony-from-a-smartphone-1oe1"/>
+        <updated>2026-11-29T19:54:04.000Z</updated>
+        <summary type="html"><![CDATA[I was building HormigasAIS, an evolving ecosystem for sovereign edge computing, distributed AI agents, lightweight communication protocols, and human-centred governance.
+The name combines "Hormigas," the Spanish word for ants, with AIS, meaning Artificial Intelligence System. The project was inspired by the way ant colonies coordinate complex activity without relying on a conventional central leader. I wanted to explore whether software agents could exchange lightweight digital signals, share knowledge, and coordinate tasks without sending every decision through a central cloud or controller.
+My work began with a practical experiment involving solar energy, thermal sensors, and local measurements associated with geographic coordinates. I needed a small and autonomous environment that could…]]></summary>
+        <author>
+            <name>Cristhiam Leonardo Hernández Quiñonez</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[HTTP QUERY in Laravel: The Cart Reads We Moved to POST]]></title>
+        <id>https://dev.to/tegos/http-query-in-laravel-the-cart-reads-we-moved-to-post-16mi</id>
+        <link href="https://dev.to/tegos/http-query-in-laravel-the-cart-reads-we-moved-to-post-16mi"/>
+        <updated>2026-11-29T19:54:02.000Z</updated>
+        <summary type="html"><![CDATA[In early 2024 I moved four cart endpoints from GET to POST. None of them writes anything. They read the cart, count totals, check if checkout is possible and load delivery schedules. The URL just got too long, and POST was the only verb that takes a body.
+This year HTTP got a new method for exactly this case, and Laravel already supports it. So I went back to that cart to see if it is time to undo the hack.
+In a project I work on, the frontend asks the backend about the items a customer selected in the cart. The API has no sessions, so the backend doesn't remember that selection: every read carries the list of item uuids, and a big cart sends hundreds of them:
+final class CartItemIndexRequest extends FormRequest
+{
+    public function rules(): array
+    {
+        return [
+            'filte…]]></summary>
+        <author>
+            <name>Ivan Mykhavko</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[An Agent Can Execute a Release. A Human Still Owns the Outcome.]]></title>
+        <id>https://dev.to/alexiskroberson/an-agent-can-execute-a-release-a-human-still-owns-the-outcome-51nd</id>
+        <link href="https://dev.to/alexiskroberson/an-agent-can-execute-a-release-a-human-still-owns-the-outcome-51nd"/>
+        <updated>2026-11-29T19:53:43.000Z</updated>
+        <summary type="html"><![CDATA[When we automate a deployment, we trust the pipeline to carry out work that we would otherwise perform ourselves. We don't need to be present for every deployment to remain responsible for the application.
+Agents extend this practice into the release process, where decisions about how deployed functionality reaches users can also be delegated. An agent can examine a code change, recommend a release approach, and carry out an approved plan.
+We remain responsible for how the released change affects the application and the people using it. Our engineering judgment shapes the decisions behind its delivery and determines what happens in response to its outcome.
+When we assign a release to an agent, we give it a defined set of tasks. Depending on the workflow, these can include recommending how …]]></summary>
+        <author>
+            <name>Alexis Roberson</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[We built an AI presentation maker that turns a sentence into a designed deck]]></title>
+        <id>https://dev.to/contentplane/we-built-an-ai-presentation-maker-that-turns-a-sentence-into-a-designed-deck-3flh</id>
+        <link href="https://dev.to/contentplane/we-built-an-ai-presentation-maker-that-turns-a-sentence-into-a-designed-deck-3flh"/>
+        <updated>2026-11-29T19:53:33.000Z</updated>
+        <summary type="html"><![CDATA[ContentPlane is a side project we built as a two-person team. It is an AI presentation maker: you describe your idea, or paste rough notes, and it writes the story and designs every slide on brand.
+A good deck still costs days. Founders, consultants, marketers and sales teams make decks constantly: investor updates, client proposals, sales pitches, class material. Most of that time goes into layout and rewriting, not thinking.
+Prompt or notes to outline to designed, editable slides
+Brand kits extracted from your website URL: colors, fonts, logo
+Slide-level AI edits: select a slide, say what to change
+39 themes, switch any time, and the layout holds
+Real-time collaboration on the same deck
+Export to PowerPoint, Google Slides, PDF, HTML or PNG, or publish the deck to a link
+The homepage itself is a deck made with ContentPlane, which felt like the honest way to show what it produces.
+The editor: does slide-level AI editing feel precise enough?
+Exports: PPTX fidelity is where these tools usually fall apart, so we care a lot about it
+Brand kits from a URL: how close does it get to your real brand?
+Free to start, no credit card: https://contentplane.app/
+We read everything, and harsh feedback is more useful than polite feedback.]]></summary>
+        <author>
+            <name>ContentPlane</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Leading cryptography researchers launch group for disclosing cryptographic breaks]]></title>
+        <id>2e2f44b6-4a3b-5def-88d2-059f8e79fc6a</id>
+        <link href="https://www.theblock.co/news/ecosystems/2026-11-29-leading-cryptography-researchers-launch-group-for-disclosing-cryptographic-breaks-447622"/>
+        <updated>2026-11-29T19:53:07.000Z</updated>
+        <summary type="html"><![CDATA[Anthropic engineer Steve Weis, who drew attention to the group, said the group was not formed by the frontier AI lab.]]></summary>
+        <author>
+            <name>Zack Abrams</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[PHP2Shell (CVE-2026-109618): What WordPress and WooCommerce Owners Should Do]]></title>
+        <id>https://dev.to/cusicdigital/php2shell-cve-2026-109618-what-wordpress-and-woocommerce-owners-should-do-25fj</id>
+        <link href="https://dev.to/cusicdigital/php2shell-cve-2026-109618-what-wordpress-and-woocommerce-owners-should-do-25fj"/>
+        <updated>2026-11-29T19:51:37.000Z</updated>
+        <summary type="html"><![CDATA[On October 21, 2026, the PHP project released emergency fixes for two critical vulnerabilities, CVE-2026-109618 and CVE-2026-109619, which the security press nicknamed "PHP2Shell". Both let an attacker run their own code on a web server without logging in to anything. Four weeks later, on November 19, two more critical PHP fixes followed.
+These are not WordPress bugs, but every WordPress and WooCommerce site runs on PHP, so every one of them is affected until its server is updated. This post explains what happened in plain English, how to check whether your site is patched, and why sites on older PHP versions can't be patched at all.
+PHP's own security advisories describe four critical flaws:
+CVE-2026-109618, "RCE via OOM corruption" (October 21). When PHP runs out of memory at the wrong m…]]></summary>
+        <author>
+            <name>Eamon Cusic, Jr.</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Why Freelance Developers Get Paid Late (and the Invoice Follow-Up System That Fixes It)]]></title>
+        <id>https://dev.to/techostop/why-freelance-developers-get-paid-late-and-the-invoice-follow-up-system-that-fixes-it-1d9i</id>
+        <link href="https://dev.to/techostop/why-freelance-developers-get-paid-late-and-the-invoice-follow-up-system-that-fixes-it-1d9i"/>
+        <updated>2026-11-29T19:50:02.000Z</updated>
+        <summary type="html"><![CDATA[The invoice went out on a Tuesday. By Friday there was no reply. By the following Wednesday you were drafting a message that started with “just checking in,” deleting it, rewriting it, and wondering whether chasing the money would damage the relationship more than the delay itself.
+Most freelance developers do not have a payment problem. They have a follow-up problem. The work was delivered, the client intended to pay, and then the invoice sat in an inbox because nothing in the process made the next step obvious.
+Remote’s contractor data has put late payment among the most common financial stressors for independent workers, with a large share of freelancers reporting that invoices are paid late at least some of the time. The interesting part is not the number. It is the behavior that follo…]]></summary>
+        <author>
+            <name>Techostop</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[How AI Tools Are Changing Software Development]]></title>
+        <id>https://dev.to/arhumusmancs/how-ai-tools-are-changing-software-development-3c5a</id>
+        <link href="https://dev.to/arhumusmancs/how-ai-tools-are-changing-software-development-3c5a"/>
+        <updated>2026-11-29T19:49:16.000Z</updated>
+        <summary type="html"><![CDATA[Software development is evolving, and one of the most interesting changes is how artificial intelligence is becoming part of our everyday development workflow.
+Not long ago, turning an idea into a working application involved spending considerable time researching solutions, writing boilerplate code, designing interfaces, debugging errors, and connecting different components.
+Today, AI-powered development tools are changing how we approach many of these tasks.
+Tools such as ChatGPT, Claude, GitHub Copilot, Cursor, and Google's Gemini are making it possible to move from an initial idea to a working prototype much faster.
+However, I think there is something important worth discussing: building software with AI is not simply about generating code. It is about knowing how to use these tools ef…]]></summary>
+        <author>
+            <name>Arhum Usman</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[I built a calendar on my desktop because I kept forgetting deadlines.]]></title>
+        <id>https://dev.to/themaster112/i-built-a-calendar-on-my-desktop-because-i-kept-forgetting-deadlines-2cn3</id>
+        <link href="https://dev.to/themaster112/i-built-a-calendar-on-my-desktop-because-i-kept-forgetting-deadlines-2cn3"/>
+        <updated>2026-11-29T19:49:06.000Z</updated>
+        <summary type="html"><![CDATA[People have always told me that my ability to memorize and retain information was a lot better than average. 
+I had a hard time remembering deadlines. Every time I submitted something late, I told myself that I'd get it done before the next deadline. But I never did that. 
+I tried setting alarms, writing down in day planners and pretty much everything in between. None worked. 
+Exasperated, I started searching for desktop calendar widgets. I found a few and tried them. That was when I happened upon the major issue. 
+Every one of them used lots of memory. And memory was a scarce resource in my laptop when I had Antigravity, VSCode and 83 Brave tabs running simultaneously. (Trust me, that number isn't made up. The below image is from an extension I use to keep my tabs saved just in case my la…]]></summary>
+        <author>
+            <name>Anirudh</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Active exploitation of CVE-2026-133469: what the Vates advisory establishes]]></title>
+        <id>https://dev.to/andreagomez/active-exploitation-of-cve-2026-133469-what-the-vates-advisory-establishes-aid</id>
+        <link href="https://dev.to/andreagomez/active-exploitation-of-cve-2026-133469-what-the-vates-advisory-establishes-aid"/>
+        <updated>2026-11-29T19:48:57.000Z</updated>
+        <summary type="html"><![CDATA[Active exploitation of CVE-2026-133469: what the Vates advisory establishes
+
+
+
+  
+  
+  The advisory goes beyond proof of concept
+
+
+CVE-2026-133469 is an authentication bypass in Vates Xen Orchestra. The project advisory explains the malformed cookie path and the token lookup that can return the first valid session. Vates adds a separate operational fact: the vulnerability has been exploited by a threat actor.
+That statement changes how defenders should read the risk. A proof of concept establishes that the code path can fail. Active exploitation establishes that someone has used the failure against real infrastructure. The response should still be based on validated local evidence, but a vulnerable and reachable management plane now belongs in an urgent remediation queue.
+The Vates advisor…]]></summary>
+        <author>
+            <name>andreagomez</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[🔄 Process Improvement for Java Teams: Finding and Fixing the Constraints That Slow Delivery]]></title>
+        <id>https://dev.to/said_olano/process-improvement-for-java-teams-finding-and-fixing-the-constraints-that-slow-delivery-572h</id>
+        <link href="https://dev.to/said_olano/process-improvement-for-java-teams-finding-and-fixing-the-constraints-that-slow-delivery-572h"/>
+        <updated>2026-11-29T19:48:29.000Z</updated>
+        <summary type="html"><![CDATA[Process Improvement for Java Teams: Finding and Fixing the Constraints That Slow Delivery
+
+
+Most teams that want to go faster start by asking people to work harder. They add overtime, push for more estimates, or add another review meeting. Usually that makes things worse. The work does not move faster because the bottleneck was never effort. It was a handoff that waited three days, a test environment that was shared by four teams, or a release process that required five approvals for a one-line config change.
+Process improvement is the discipline of finding those constraints and removing them in a controlled way. After more than twenty years in software delivery, including several years managing teams that build Java services for fintech and digital banking, I have found that the most effe…]]></summary>
+        <author>
+            <name>Said Olano</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[A curated selection of Arc-inspired browsers]]></title>
+        <id>https://arclikes.com/</id>
+        <link href="https://arclikes.com/"/>
+        <updated>2026-11-29T18:35:45.000Z</updated>
+        <summary type="html"><![CDATA[Comments]]></summary>
+        <author>
+            <name>Hacker News</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Show HN: Flat fee inference limited by speed, not tokens]]></title>
+        <id>https://wideband.dev/app?promo=HACKERNEWS</id>
+        <link href="https://wideband.dev/app?promo=HACKERNEWS"/>
+        <updated>2026-11-29T18:35:17.000Z</updated>
+        <summary type="html"><![CDATA[Comments]]></summary>
+        <author>
+            <name>Hacker News</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Why I can't sell you a €1 email inbox]]></title>
+        <id>https://www.jannis.io/why-i-cant-sell-you-a-eur1-email-inbox/</id>
+        <link href="https://www.jannis.io/why-i-cant-sell-you-a-eur1-email-inbox/"/>
+        <updated>2026-11-29T18:35:02.000Z</updated>
+        <summary type="html"><![CDATA[Comments]]></summary>
+        <author>
+            <name>Hacker News</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Four federal cases trace $974M in Nvidia chips and servers to China]]></title>
+        <id>https://ailately.com/articles/chip-smuggling-route-to-china</id>
+        <link href="https://ailately.com/articles/chip-smuggling-route-to-china"/>
+        <updated>2026-11-29T18:28:11.000Z</updated>
+        <summary type="html"><![CDATA[Comments]]></summary>
+        <author>
+            <name>Hacker News</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Top cryptographers form review group as rumors swirl over AI breakthroughs in encryption]]></title>
+        <id>81e68752-5508-4426-aca7-16503eff490f</id>
+        <link href="https://www.coindesk.com/tech/2026/11/29/top-cryptographers-form-review-group-as-rumors-swirl-over-ai-breakthroughs-in-encryption"/>
+        <updated>2026-11-29T18:27:05.000Z</updated>
+        <summary type="html"><![CDATA[The 21-member group includes researchers from Stanford, MIT and Johns Hopkins. Coinbase says it has found no evidence of an immediate threat to crypto security.]]></summary>
+        <author>
+            <name>Aoyon Ashraf</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Have You Tried Using Your Agent?]]></title>
+        <id>https://blog.jim-nielsen.com/2026/have-you-tried-your-agent/</id>
+        <link href="https://blog.jim-nielsen.com/2026/have-you-tried-your-agent/"/>
+        <updated>2026-11-29T18:04:50.000Z</updated>
+        <summary type="html"><![CDATA[Comments]]></summary>
+        <author>
+            <name>Hacker News</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Underrated reasons to be thankful VI]]></title>
+        <id>https://dynomight.net/thanks-6/</id>
+        <link href="https://dynomight.net/thanks-6/"/>
+        <updated>2026-11-29T18:03:47.000Z</updated>
+        <summary type="html"><![CDATA[Comments]]></summary>
+        <author>
+            <name>Hacker News</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Nearly 2B credentials exposed in a publicly accessible database]]></title>
+        <id>https://www.expressvpn.com/research/2billion-credentials-exposed</id>
+        <link href="https://www.expressvpn.com/research/2billion-credentials-exposed"/>
+        <updated>2026-11-29T17:26:09.000Z</updated>
+        <summary type="html"><![CDATA[Comments]]></summary>
+        <author>
+            <name>Hacker News</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[TrojanMaxxing: One-shotting VLM backdoors with weight-space programming]]></title>
+        <id>https://arxiv.org/abs/2611.27425</id>
+        <link href="https://arxiv.org/abs/2611.27425"/>
+        <updated>2026-11-29T17:12:02.000Z</updated>
+        <summary type="html"><![CDATA[Comments]]></summary>
+        <author>
+            <name>Hacker News</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[If you want failover to work well, use it often]]></title>
+        <id>https://bencane.com/posts/2026-11-25-failover-often/</id>
+        <link href="https://bencane.com/posts/2026-11-25-failover-often/"/>
+        <updated>2026-11-29T17:02:54.000Z</updated>
+        <summary type="html"><![CDATA[Comments]]></summary>
+        <author>
+            <name>Hacker News</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Spectral imaging through time – Elad Orbach]]></title>
+        <id>https://eladorbach.com/writing/rolling-shutter-multispectral/</id>
+        <link href="https://eladorbach.com/writing/rolling-shutter-multispectral/"/>
+        <updated>2026-11-29T16:37:15.000Z</updated>
+        <summary type="html"><![CDATA[Comments]]></summary>
+        <author>
+            <name>Hacker News</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Salesforce: Turning a Freescale Dev Board into a Macintosh]]></title>
+        <id>https://bbenchoff.com/pages/Salesforce.html</id>
+        <link href="https://bbenchoff.com/pages/Salesforce.html"/>
+        <updated>2026-11-29T16:32:52.000Z</updated>
+        <summary type="html"><![CDATA[Comments]]></summary>
+        <author>
+            <name>Hacker News</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Nvidia Seeded Pirated Books and Shared Them with Adobe, Authors Allege]]></title>
+        <id>https://torrentfreak.com/nvidia-seeded-pirated-books-and-shared-them-with-adobe-authors-allege/</id>
+        <link href="https://torrentfreak.com/nvidia-seeded-pirated-books-and-shared-them-with-adobe-authors-allege/"/>
+        <updated>2026-11-29T16:24:27.000Z</updated>
+        <summary type="html"><![CDATA[Comments]]></summary>
+        <author>
+            <name>Hacker News</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[A portable SCTP userland stack]]></title>
+        <id>https://github.com/sctplab/usrsctp</id>
+        <link href="https://github.com/sctplab/usrsctp"/>
+        <updated>2026-11-29T15:51:41.000Z</updated>
+        <summary type="html"><![CDATA[Comments]]></summary>
+        <author>
+            <name>Hacker News</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[I Like Working on Hard Problems]]></title>
+        <id>https://riccardobusetti.me/posts/why-i-like-working-on-hard-problems</id>
+        <link href="https://riccardobusetti.me/posts/why-i-like-working-on-hard-problems"/>
+        <updated>2026-11-29T14:43:03.000Z</updated>
+        <summary type="html"><![CDATA[Comments]]></summary>
+        <author>
+            <name>Hacker News</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Your family should have a shared two-factor authentication code]]></title>
+        <id>https://shkspr.mobi/blog/2026/11/your-family-should-have-a-shared-two-factor-authentication-code/</id>
+        <link href="https://shkspr.mobi/blog/2026/11/your-family-should-have-a-shared-two-factor-authentication-code/"/>
+        <updated>2026-11-29T13:02:00.000Z</updated>
+        <summary type="html"><![CDATA[Comments]]></summary>
+        <author>
+            <name>Hacker News</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Borland's DOS compilers, rebuilt from their own binaries]]></title>
+        <id>https://github.com/abedegno/borland-reborn</id>
+        <link href="https://github.com/abedegno/borland-reborn"/>
+        <updated>2026-11-29T12:51:39.000Z</updated>
+        <summary type="html"><![CDATA[Comments]]></summary>
+        <author>
+            <name>Hacker News</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Binance founder CZ blasts ‘outrageously false’ Netflix FTX show ‘The Altruists’]]></title>
+        <id>21c73a15-3247-486b-86b5-c73ba86fd3c8</id>
+        <link href="https://www.coindesk.com/business/2026/11/29/former-binance-boss-cz-blasts-outrageously-false-netflix-ftx-show-the-altruists"/>
+        <updated>2026-11-29T12:43:57.000Z</updated>
+        <summary type="html"><![CDATA[In an interview during Binance Blockchain Week in Bangkok, former Binance CEO Changpeng Zhao said he was shocked by clips of the Netflix show running on X.]]></summary>
+        <author>
+            <name>Ian Allison</name>
+        </author>
+    </entry>
     <entry>
         <title type="html"><![CDATA[Inner Loops in Practice: Fresh Contexts, Output Discipline, and Day-1 Loops]]></title>
         <id>https://dev.to/gde/inner-loops-in-practice-fresh-contexts-output-discipline-and-day-1-loops-416d</id>
@@ -255,6 +651,16 @@ The site ships 154,842 bytes of CSS in two files. Counting declarations whose na
  18  left                5  border-top-r…]]></summary>
         <author>
             <name>Daniel Pertu</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Google Antigravity ACP using "custom-agent" consumes 4x quota per token]]></title>
+        <id>https://github.com/google-antigravity/antigravity-cli/issues/1890</id>
+        <link href="https://github.com/google-antigravity/antigravity-cli/issues/1890"/>
+        <updated>2026-11-29T10:46:31.000Z</updated>
+        <summary type="html"><![CDATA[Comments]]></summary>
+        <author>
+            <name>Hacker News</name>
         </author>
     </entry>
     <entry>
@@ -1030,6 +1436,26 @@ A lo largo de su vida, su personalidad intransigente y su aversión por las conc
         <id>https://pages.ethanmdavidson.com/ai-physics-breakthrough</id>
         <link href="https://pages.ethanmdavidson.com/ai-physics-breakthrough"/>
         <updated>2026-11-28T14:52:45.000Z</updated>
+        <summary type="html"><![CDATA[Comments]]></summary>
+        <author>
+            <name>Hacker News</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[An exhaustive review of design tool hover areas]]></title>
+        <id>https://tldraw.dev/blog/a-review-of-design-tool-hover-areas</id>
+        <link href="https://tldraw.dev/blog/a-review-of-design-tool-hover-areas"/>
+        <updated>2026-11-28T14:49:00.000Z</updated>
+        <summary type="html"><![CDATA[Comments]]></summary>
+        <author>
+            <name>Hacker News</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Disk Utility needs loving care and attention]]></title>
+        <id>https://eclecticlight.co/2026/11/28/disk-utility-needs-loving-care-and-attention/</id>
+        <link href="https://eclecticlight.co/2026/11/28/disk-utility-needs-loving-care-and-attention/"/>
+        <updated>2026-11-28T14:37:45.000Z</updated>
         <summary type="html"><![CDATA[Comments]]></summary>
         <author>
             <name>Hacker News</name>
@@ -2173,6 +2599,16 @@ Anthropic published a detailed explanation of how text watermarking works for Cl
         </author>
     </entry>
     <entry>
+        <title type="html"><![CDATA[Revisiting Importance Sampling]]></title>
+        <id>https://lisyarus.github.io/blog/posts/revisiting-importance-sampling.html</id>
+        <link href="https://lisyarus.github.io/blog/posts/revisiting-importance-sampling.html"/>
+        <updated>2026-11-27T15:10:45.000Z</updated>
+        <summary type="html"><![CDATA[Comments]]></summary>
+        <author>
+            <name>Hacker News</name>
+        </author>
+    </entry>
+    <entry>
         <title type="html"><![CDATA[Show HN: bouncemarket – a live prediction market game for a bouncing ball]]></title>
         <id>https://bouncemarket.minhanhday.com/</id>
         <link href="https://bouncemarket.minhanhday.com/"/>
@@ -2220,6 +2656,16 @@ Anthropic published a detailed explanation of how text watermarking works for Cl
         <summary type="html"><![CDATA[K33 said recent mathematical advances had not demonstrated a compromise of Bitcoin's cryptography, while urging closer attention to AI.]]></summary>
         <author>
             <name>James Hunt</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Torqwave – Open-source C++20/JUCE spectral audio editor and DAW (AGPL-3.0)]]></title>
+        <id>https://github.com/BobClawblaw/torqwave</id>
+        <link href="https://github.com/BobClawblaw/torqwave"/>
+        <updated>2026-11-27T14:10:37.000Z</updated>
+        <summary type="html"><![CDATA[Comments]]></summary>
+        <author>
+            <name>Hacker News</name>
         </author>
     </entry>
     <entry>
@@ -2479,6 +2925,16 @@ Duplicated browser eve…]]></summary>
         </author>
     </entry>
     <entry>
+        <title type="html"><![CDATA[Marmot, an Alternative Go Compiler]]></title>
+        <id>https://marmot.gaurav.zip/</id>
+        <link href="https://marmot.gaurav.zip/"/>
+        <updated>2026-11-27T12:18:04.000Z</updated>
+        <summary type="html"><![CDATA[Comments]]></summary>
+        <author>
+            <name>Hacker News</name>
+        </author>
+    </entry>
+    <entry>
         <title type="html"><![CDATA[Bitcoin 'death cross' is coming. Here's what happened after previous 13.]]></title>
         <id>28c4a3b2-d0fe-4e76-bc49-588a29f87c54</id>
         <link href="https://www.coindesk.com/daybook-us/2026/11/27/bitcoin-death-cross-is-coming-here-s-what-happened-after-previous-13"/>
@@ -2576,6 +3032,16 @@ Duplicated browser eve…]]></summary>
         <summary type="html"><![CDATA[Every year, the editors at MIT Technology Review select 35 of the world’s top young scientists, entrepreneurs, and inventors to honor as our newest class of Innovators Under 35. And starting today, our 2027 competition is officially open for nominations.  We’re on the hunt for researchers and founders who are engineering solutions to some of…]]></summary>
         <author>
             <name>Amy Nordrum</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[The Math Behind Counter-Strike Surfing]]></title>
+        <id>https://healeycodes.com/the-math-behind-counter-strike-surfing</id>
+        <link href="https://healeycodes.com/the-math-behind-counter-strike-surfing"/>
+        <updated>2026-11-27T10:47:20.000Z</updated>
+        <summary type="html"><![CDATA[Comments]]></summary>
+        <author>
+            <name>Hacker News</name>
         </author>
     </entry>
     <entry>
@@ -4171,6 +4637,16 @@ The post MacBook Air May Get Major Redesign, OLED Display As Early As 2027 appea
         <summary type="html"><![CDATA[Galaxy now treats a daily close below $58,525, the June 30 closing low, as the start of a move toward a materially lower low.]]></summary>
         <author>
             <name>Timmy Shen</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Study explains why radiation-triggered failures occur in electronics]]></title>
+        <id>https://news.ncsu.edu/2026/11/why-single-event-burnout-happens/</id>
+        <link href="https://news.ncsu.edu/2026/11/why-single-event-burnout-happens/"/>
+        <updated>2026-11-26T05:14:09.000Z</updated>
+        <summary type="html"><![CDATA[Comments]]></summary>
+        <author>
+            <name>Hacker News</name>
         </author>
     </entry>
     <entry>
@@ -21538,360 +22014,6 @@ The post OPPO Reno17 Series Specifications Leaked Ahead Of China Launch appeared
 The post Facebook To Discontinue Additional Profiles Starting 14 December 2026 appeared first on Lowyat.NET.]]></summary>
         <author>
             <name>Heirul Kamel</name>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[“Stand With Jensen” Campaign To Reinstate Former NVIDIA CEO Surpasses 100,000 Signatures]]></title>
-        <id>https://www.lowyat.net/?p=409765</id>
-        <link href="https://www.lowyat.net/2026/409765/stand-with-jensen-campaign-to-reinstate-former-nvidia-ceo-surpasses-100000-signatures/"/>
-        <updated>2026-11-15T07:50:53.000Z</updated>
-        <summary type="html"><![CDATA[A campaign to reinstated Jensen Huang, former CEO and President of NVIDIA, going by the name “Stand By Jensen”, has now surpassed the 100,000 signature milestone. At the time of writing, the number, specifically, had already gone beyond 140,000 signatures. Of the more than 140,000 signatories, 6,981 of them are from within NVIDIA itself. That’s […]
-The post “Stand With Jensen” Campaign To Reinstate Former NVIDIA CEO Surpasses 100,000 Signatures appeared first on Lowyat.NET.]]></summary>
-        <author>
-            <name>John Law</name>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[Book list for streetfighting computer scientists]]></title>
-        <id>https://nick-black.com/dankwiki/index.php?title=Book_list_for_streetfighting_computer_scientists</id>
-        <link href="https://nick-black.com/dankwiki/index.php?title=Book_list_for_streetfighting_computer_scientists"/>
-        <updated>2026-11-15T07:08:50.000Z</updated>
-        <summary type="html"><![CDATA[Comments]]></summary>
-        <author>
-            <name>Hacker News</name>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[Changing of Lagarde: How the candidates to be next ECB president view bitcoin, stablecoins and CBDCs]]></title>
-        <id>046564e8-bc48-4f07-93a5-09d0a9282a7c</id>
-        <link href="https://www.coindesk.com/policy/2026/11/14/changing-of-lagarde-how-the-candidates-to-be-next-ecb-president-view-bitcoin-stablecoins-and-cbdcs"/>
-        <updated>2026-11-15T07:00:00.000Z</updated>
-        <summary type="html"><![CDATA[ECB President Christine Lagarde will step down from her post in February 2027, and none of the primary candidates to succeed her are great fans of crypto.]]></summary>
-        <author>
-            <name>Jamie Crawley</name>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[Disk encryption on NetBSD – achieving secrecy]]></title>
-        <id>https://netbsd.org/~nia/disk-encrypt/</id>
-        <link href="https://netbsd.org/~nia/disk-encrypt/"/>
-        <updated>2026-11-15T05:29:54.000Z</updated>
-        <summary type="html"><![CDATA[Comments]]></summary>
-        <author>
-            <name>Hacker News</name>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[Kiri – The Modern Container Runtime]]></title>
-        <id>https://runkiri.com/</id>
-        <link href="https://runkiri.com/"/>
-        <updated>2026-11-15T04:40:41.000Z</updated>
-        <summary type="html"><![CDATA[Comments]]></summary>
-        <author>
-            <name>Hacker News</name>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[Show HN: Gawain – Require type hints on all Python variables]]></title>
-        <id>https://github.com/matheuzgomes/gawain</id>
-        <link href="https://github.com/matheuzgomes/gawain"/>
-        <updated>2026-11-15T04:39:25.000Z</updated>
-        <summary type="html"><![CDATA[Comments]]></summary>
-        <author>
-            <name>Hacker News</name>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[Show HN: Turbo-Browser-MCP – Batch forms, DOM deltas and submit guards for MCP]]></title>
-        <id>https://github.com/Tthanh2k6/turbo-browser-mcp</id>
-        <link href="https://github.com/Tthanh2k6/turbo-browser-mcp"/>
-        <updated>2026-11-15T04:09:11.000Z</updated>
-        <summary type="html"><![CDATA[Comments]]></summary>
-        <author>
-            <name>Hacker News</name>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[It's all about the allocator]]></title>
-        <id>https://aarol.dev/posts/zig-allocator/</id>
-        <link href="https://aarol.dev/posts/zig-allocator/"/>
-        <updated>2026-11-15T03:34:58.000Z</updated>
-        <summary type="html"><![CDATA[Comments]]></summary>
-        <author>
-            <name>Hacker News</name>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[XRP crashes to its lowest since November 2024 as money leaves crypto]]></title>
-        <id>8dd3e265-033e-4c68-84a6-9f4605bdb788</id>
-        <link href="https://www.coindesk.com/markets/2026/11/15/xrp-crashes-to-its-lowest-since-november-2024-as-money-leaves-crypto"/>
-        <updated>2026-11-15T02:50:57.000Z</updated>
-        <summary type="html"><![CDATA[XRP tanked to its lowest level since November 2024 as ETF outflows and shrinking stablecoin supply add to pressure on crypto markets.]]></summary>
-        <author>
-            <name>Omkar Godbole</name>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[Fun with Constrained Programming]]></title>
-        <id>https://blog.cmpxchg8b.com/2012/09/fun-with-constrained-programming.html</id>
-        <link href="https://blog.cmpxchg8b.com/2012/09/fun-with-constrained-programming.html"/>
-        <updated>2026-11-15T02:45:57.000Z</updated>
-        <summary type="html"><![CDATA[Comments]]></summary>
-        <author>
-            <name>Hacker News</name>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[My favourite modern NES games]]></title>
-        <id>https://jordi.inversethought.com/blog/25-of-my-favourite-modern-nes-games/</id>
-        <link href="https://jordi.inversethought.com/blog/25-of-my-favourite-modern-nes-games/"/>
-        <updated>2026-11-15T02:41:25.000Z</updated>
-        <summary type="html"><![CDATA[Comments]]></summary>
-        <author>
-            <name>Hacker News</name>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[We're Asking an Appeals Court to Require a Warrant for ALPR Searches]]></title>
-        <id>https://www.eff.org/deeplinks/2026/11/were-asking-appeals-court-require-warrant-alpr-searches</id>
-        <link href="https://www.eff.org/deeplinks/2026/11/were-asking-appeals-court-require-warrant-alpr-searches"/>
-        <updated>2026-11-15T02:00:54.000Z</updated>
-        <summary type="html"><![CDATA[Comments]]></summary>
-        <author>
-            <name>Hacker News</name>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[FaceStealer: Fake Video Conferences and Recorded Footage Used to Induce Self-Infection and Steal Cryptocurrency and Developer Accounts]]></title>
-        <id>https://dev.to/anoymask/facestealer-fake-video-conferences-and-recorded-footage-used-to-induce-self-infection-and-steal-k6j</id>
-        <link href="https://dev.to/anoymask/facestealer-fake-video-conferences-and-recorded-footage-used-to-induce-self-infection-and-steal-k6j"/>
-        <updated>2026-11-15T01:33:13.000Z</updated>
-        <summary type="html"><![CDATA[1. Basic Information
-
-
-
-Article Name: North Korean Hackers Use Secretly Recorded Webcam Library of 900+ Tech Workers in $400M “FaceStealer” Crypto Theft Scheme
-
-Published By: FBI
-Publication Date: 2026-11-12
-Source: FBI FLASH AC-111226-MS
-
-Related Sources: FBI Special Page, US Department of Justice, Arctic Wolf, BleepingComputer
-
-Related Malware: Cookie harvesters, keyloggers, screen capture tools, and backdoors used in the FaceStealer campaign (specific names not identified in public disclosures)
-Related Threat Actors: State-sponsored actors from North Korea (also tracked as Sapphire Sleet, UNC1069, Dangerous Password, CryptoCore, APT38, BlueNoroff, and Stardust Chollima)
-Related CVEs: None specified
-Related Products: Zoom, Microsoft Teams, Telegram, LinkedIn, Slack, Discord, cryptocurren…]]></summary>
-        <author>
-            <name>Anoymask</name>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[Play Console Account: Complete Guide for Developers]]></title>
-        <id>https://dev.to/playconsolestore1/play-console-account-complete-guide-for-developers-49jb</id>
-        <link href="https://dev.to/playconsolestore1/play-console-account-complete-guide-for-developers-49jb"/>
-        <updated>2026-11-15T01:31:57.000Z</updated>
-        <summary type="html"><![CDATA[Open your Play Console account and you're staring at one of the densest dashboards in software: dozens of menu items across seven sections, each controlling a different part of your app's life. Most developers learn only the three screens they need for launch day — upload, listing, release — and discover the rest during a crisis: a policy warning they can't find, a payout that never arrived, a crash spike with no alert configured.
-This guide is the full tour. We'll walk through every major section of the Play Console account dashboard at play.google.com/console, explain what each screen actually does, and flag the settings most developers overlook until they need them. For account setup itself, the Help Center's registration guidance covers the $25 fee, identity verification, and choosing …]]></summary>
-        <author>
-            <name>Play Console Store</name>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[How did Microsoft outage affect you? Were you tempted or forced to use some other app? Is your organization showing any backup plans for when this happens again?]]></title>
-        <id>https://dev.to/debashish_ghosal/how-did-microsoft-outage-affect-you-were-you-tempted-or-forced-to-use-some-other-app-is-your-28jh</id>
-        <link href="https://dev.to/debashish_ghosal/how-did-microsoft-outage-affect-you-were-you-tempted-or-forced-to-use-some-other-app-is-your-28jh"/>
-        <updated>2026-11-15T01:31:45.000Z</updated>
-        <summary type="html"><![CDATA[Why a Microsoft Outage Still Freezes the Whole Economy
-
-
-  
-Debashish Ghosal
-                    
-                  
-
-                
-Nov 13
-        
-#discuss
-            #ai
-            #productivity
-            #bigtech
-        
-16 reactions
-            
-Add Comment
-            
-        
-        
-          
-            1 min read]]></summary>
-        <author>
-            <name>Debashish Ghosal</name>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[Summarize Emails with Claude AI and Save to Notion (No Code)]]></title>
-        <id>https://dev.to/stackscale/summarize-emails-with-claude-ai-and-save-to-notion-no-code-2pod</id>
-        <link href="https://dev.to/stackscale/summarize-emails-with-claude-ai-and-save-to-notion-no-code-2pod"/>
-        <updated>2026-11-15T01:30:51.000Z</updated>
-        <summary type="html"><![CDATA[You do not have an email problem — you have a re-reading problem. Learn how to summarize emails with claude ai so every client email turns itself into a three-line summary in Notion, with the action and the deadline already pulled out.
-  
-  
-
-
-
-  
-  
-  The problem
-
-
-A client sends a long email: a brief buried in paragraph four, a deadline tucked in the signature, a question you miss. You re-read it three times and still miss the ask, while the client waits.
-Gmail catches the email, Make sends it to Claude, Claude writes a three-line summary with the action and the deadline, and Make saves it to Notion. Open Notion each morning and every email is already read for you — no code, no re-reading.
-You need a Make account, a Claude API key, a Gmail inbox, and a free Notion account, plus two dummy…]]></summary>
-        <author>
-            <name>Stackscale</name>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[10 Snowflake Interview Questions for Data Engineers (2027), with Answers]]></title>
-        <id>https://dev.to/atsdatalabs/10-snowflake-interview-questions-for-data-engineers-2027-with-answers-12h0</id>
-        <link href="https://dev.to/atsdatalabs/10-snowflake-interview-questions-for-data-engineers-2027-with-answers-12h0"/>
-        <updated>2026-11-15T01:30:00.000Z</updated>
-        <summary type="html"><![CDATA[Snowflake questions test whether you understand what you pay for and why a query is fast or slow: storage versus compute, how pruning works, and which features keep pipelines cheap and correct. Here are 10 questions that come up in data-engineer interviews, each with a model answer. Product details were checked against Snowflake's documentation as of November 2026.
-Level: Easy. What the interviewer is testing: whether you understand the core design, not just the marketing line.
-Three layers that scale independently. Storage: all table data in compressed, columnar micro-partitions in cloud object storage, managed by Snowflake. Compute: virtual warehouses, clusters of compute that run queries; many can read the same data at once without contention. Cloud services: the control layer for authe…]]></summary>
-        <author>
-            <name>ATS Data Labs</name>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[A 13,000-page static games site with no framework, and the robots.txt rule that hid our CSS from Google]]></title>
-        <id>https://dev.to/easyfreegames/a-13000-page-static-games-site-with-no-framework-and-the-robotstxt-rule-that-hid-our-css-from-50ic</id>
-        <link href="https://dev.to/easyfreegames/a-13000-page-static-games-site-with-no-framework-and-the-robotstxt-rule-that-hid-our-css-from-50ic"/>
-        <updated>2026-11-15T01:29:27.000Z</updated>
-        <summary type="html"><![CDATA[This post was drafted by AI. The code, numbers and site are real.
-Easy Free Games is a browser games site with 3,800 HTML5 games in 9 languages. It has no framework, no database and no server code. One Python script writes plain HTML files, and Cloudflare Pages serves them.
-Here's what that setup looks like, and the parts that were harder than expected.
-About 13,000 HTML pages from one build
-9 languages: English at the root, the others in subfolders like /fr/ and /ar/
-
-About 2,800 lines of Python in build.py
-
-One CSS file and one JS file for the whole site
-A games portal is almost all read-only pages. Nothing changes between requests, so there's no reason to render anything at request time. Static files are cheap to host, fast from a CDN, and easy for search engines to crawl.
-The build rea…]]></summary>
-        <author>
-            <name>Easy Free Games</name>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[What actually happens to your backups during a ransomware run]]></title>
-        <id>https://dev.to/mariosfong/what-actually-happens-to-your-backups-during-a-ransomware-run-13ig</id>
-        <link href="https://dev.to/mariosfong/what-actually-happens-to-your-backups-during-a-ransomware-run-13ig"/>
-        <updated>2026-11-15T01:29:14.000Z</updated>
-        <summary type="html"><![CDATA[It is 2am and a file server that has been idle for hours starts writing hard — .docx to .docx.locked, one file after another, as fast as the disk will go. Somewhere in that list is the folder your backup job finished writing to earlier that night.
-Nothing in that sequence was aimed at your backup. It was simply reachable.
-That distinction matters, because it is the whole reason "we have backups" so often turns out to be true and useless on the same morning. In the incident write-ups I've read over the years, the backup is almost never destroyed in a separate, dramatic second act. It goes down in the first pass, as ordinary traffic, and nobody notices until someone tries to restore.
-Ransomware doesn't know your file names. It enumerates what the machine can see: local volumes, mapped drives…]]></summary>
-        <author>
-            <name>Mario Fang</name>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[Tenant-Isolated Thumbnail Backups — Handling Storage API Rate Limits]]></title>
-        <id>https://dev.to/finnoakley52947/tenant-isolated-thumbnail-backups-handling-storage-api-rate-limits-2bjh</id>
-        <link href="https://dev.to/finnoakley52947/tenant-isolated-thumbnail-backups-handling-storage-api-rate-limits-2bjh"/>
-        <updated>2026-11-15T01:29:11.000Z</updated>
-        <summary type="html"><![CDATA[Short answer: If thumbnail uploads hit a storage API rate limit, add tenant-aware concurrency limits and exponential backoff before changing providers. For a customer-support system, the important constraint is tenant isolation: one noisy tenant's image-resize burst must not consume the retry budget for everyone else.
-My default design is one bounded queue per tenant, a small concurrency limit, and exponential backoff for HTTP 429 responses. The backup object should be addressed by tenant and snapshot identity, so a restore selector never has to guess which customer's thumbnail it is reading. This is a boring design. Boring is useful here.
-Resizing one uploaded image can produce several derivatives. Multiply that by a support inbox importing attachments, and a worker can send a burst of ti…]]></summary>
-        <author>
-            <name>FinnOakley52947</name>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[Cómo desarrollé y desplegué una aplicación web con React, Firebase Firestore y GitHub Actions]]></title>
-        <id>https://dev.to/franco_teddymangopuma_e/como-desarrolle-y-desplegue-una-aplicacion-web-con-react-firebase-firestore-y-github-actions-1cfk</id>
-        <link href="https://dev.to/franco_teddymangopuma_e/como-desarrolle-y-desplegue-una-aplicacion-web-con-react-firebase-firestore-y-github-actions-1cfk"/>
-        <updated>2026-11-15T01:28:57.000Z</updated>
-        <summary type="html"><![CDATA[Introducción
-Cuando desarrollamos una aplicación web, normalmente nos concentramos en que tenga una buena interfaz y que sus funciones trabajen correctamente. Sin embargo, una aplicación completa también necesita almacenar información, proteger los datos de sus usuarios y estar disponible desde Internet.
-En este proyecto decidí desarrollar TaskFlow, una aplicación web para gestionar tareas personales utilizando React y Firebase Cloud Firestore como base de datos NoSQL. La idea fue construir un sistema sencillo, pero que permitiera trabajar con datos reales, implementar autenticación y automatizar su publicación en la nube.
-Además, quería comprobar cómo funcionaba un proyecto que no dependiera de una base de datos relacional tradicional como MySQL o SQL Server. Por eso elegí Firestore, que …]]></summary>
-        <author>
-            <name>FRANCO TEDDY MANGO PUMA</name>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[Balancing Geofencing Precision and Battery Life in Android]]></title>
-        <id>https://dev.to/haseebthedev0/balancing-geofencing-precision-and-battery-life-in-android-j88</id>
-        <link href="https://dev.to/haseebthedev0/balancing-geofencing-precision-and-battery-life-in-android-j88"/>
-        <updated>2026-11-15T01:27:51.000Z</updated>
-        <summary type="html"><![CDATA[It was the final twenty minutes of a silent meditation retreat. I had triple-checked my pockets, or so I thought. Just as the room reached absolute stillness, a high-pitched notification sound erupted from my jacket. It wasn't just a simple chime; it was a loud, repetitive alert for a calendar event I had forgotten to dismiss. The collective sigh of thirty people was heavy enough to crush my soul. I left that room realizing that manual sound management is a broken system, and I needed to automate my phone's silence protocols permanently.
-The fundamental issue is that humans are terrible at context switching. We are excellent at setting reminders, but we are consistently bad at remembering to toggle system settings when our physical environment changes. We walk into a classroom, a movie the…]]></summary>
-        <author>
-            <name>Haseeb</name>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[A JSON column is a schema decision: measuring 50,000 orders in SQLite and D1]]></title>
-        <id>https://dev.to/maptosite/a-json-column-is-a-schema-decision-measuring-50000-orders-in-sqlite-and-d1-18i1</id>
-        <link href="https://dev.to/maptosite/a-json-column-is-a-schema-decision-measuring-50000-orders-in-sqlite-and-d1-18i1"/>
-        <updated>2026-11-15T01:27:36.000Z</updated>
-        <summary type="html"><![CDATA[An order with three lines. There are two ways to keep it in SQLite:
-CREATE TABLE order_items(order_id INTEGER, line_no INTEGER, sku TEXT,
-                         qty INTEGER, price_cents INTEGER, title TEXT,
-                         PRIMARY KEY(order_id, line_no));
-
-CREATE TABLE orders(id INTEGER PRIMARY KEY, placed_at TEXT, customer TEXT,
-                    status TEXT, items TEXT NOT NULL);   -- JSON array
-
-The second one is easier to write code against. You fetch an order, you have the order, lines included. No join, no ordering column, no "did I forget a line" bug. Every tutorial that introduces a JSON column says some version of this, and it is true.
-What none of those tutorials say is what the convenience costs at the specific points where a shop actually reads its own data: the da…]]></summary>
-        <author>
-            <name>MapToSite</name>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[MCP Logging That Redacts PII Before It Hits the Log]]></title>
-        <id>https://dev.to/jeff_pdc/mcp-logging-that-redacts-pii-before-it-hits-the-log-3g1p</id>
-        <link href="https://dev.to/jeff_pdc/mcp-logging-that-redacts-pii-before-it-hits-the-log-3g1p"/>
-        <updated>2026-11-15T01:27:28.000Z</updated>
-        <summary type="html"><![CDATA[Quick answer: An MCP server should pass every log line through a redaction layer before it is written, so personal data and secrets never land in plaintext. Prefer structured fields over dumping whole objects, mask known sensitive fields such as email, phone, card numbers, and Authorization headers, use pattern matching for free text, and log request and response bodies only when needed. Redaction happens at write time, not as a later cleanup pass.
-Tool calls and their errors are exactly what you want to record for debugging, but the same calls carry user input, identifiers, and credentials. Logs also tend to be copied into monitoring, archives, and exports, and they can be retained far longer than the original request, so a single unmasked line spreads widely. The Authorization header, a …]]></summary>
-        <author>
-            <name>Jeff</name>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[Court denies motion to dismiss DRAM price fixing case]]></title>
-        <id>https://litnews.ai/articles/garciaguirre-samsung-sk-hynix-micron-dram-conspiracy-suit-survives-dismissal</id>
-        <link href="https://litnews.ai/articles/garciaguirre-samsung-sk-hynix-micron-dram-conspiracy-suit-survives-dismissal"/>
-        <updated>2026-11-15T01:18:36.000Z</updated>
-        <summary type="html"><![CDATA[Comments]]></summary>
-        <author>
-            <name>Hacker News</name>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[Nozzle: A streaming library that emits when possible and buffers where necessary]]></title>
-        <id>https://github.com/Robert-Cunningham/nozzle</id>
-        <link href="https://github.com/Robert-Cunningham/nozzle"/>
-        <updated>2026-11-15T01:13:52.000Z</updated>
-        <summary type="html"><![CDATA[Comments]]></summary>
-        <author>
-            <name>Hacker News</name>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[Show HN: A custom font based on the Jamaican flag alphabet]]></title>
-        <id>https://bobbiec.github.io/jamaican-font.html</id>
-        <link href="https://bobbiec.github.io/jamaican-font.html"/>
-        <updated>2026-11-15T00:56:45.000Z</updated>
-        <summary type="html"><![CDATA[Comments]]></summary>
-        <author>
-            <name>Hacker News</name>
         </author>
     </entry>
     <entry>

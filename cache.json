@@ -18,6 +18,126 @@
       "siteUrl": "https://dev.to",
       "articles": [
         {
+          "id": "https://dev.to/king010/san-feng-yun-mian-fei-yun-fu-wu-qi-shi-ce-xin-shou-pai-lei-qing-dan-mei-5tian-xu-qi-ci-de-dian-di-ji-lu-87i",
+          "author": "King010",
+          "description": "上一篇写续期的时候语气有点飘了，这里先纠正一句：不是“一劳永逸”，而是每5天手动续一次，每次点完延长5天。写这篇的由头很简单，一个多月下来踩的坑都集中在三件事上：提醒设置、备份清理、开机自启。这篇就把我这台机器上的实际操作摊开讲，顺手给刚上手的朋友排个雷。\n配置还是1核1G、5M带宽，系统是Debian 12。上面跑三样东西：FastAPI + PostgreSQL 后端、Nuxt3 SSR 前端、Redis 缓存。观测到的负载很稳定，CPU 偶尔冲到 75~80%，平时在低位晃；内存常驻 600MB 左右，PostgreSQL 占大头，Redis 给 32MB 上限就够；5M 带宽扛日常访问绰绰有余，页面 SSR 出来首屏加载没卡过。说清楚属性：这是轻量、实验、备用的机器，不是生产级高可用方案，别把要紧业务压上去。\n前两次续期我全靠手机日历，差点漏掉一次——当天出门没带手机。后来的做法是双保险：手机日历提前半天提醒；再加一个 crontab 任务，在机器上每天打印一行到期倒计时到日志文件，ssh 上去的时候顺手看一眼。5天一个周期，节奏其实很紧，别指望自己记得住。还有一个细节：续期要登录控制台手动点，续一次延长5天，没有自动续期选项，所以提醒这件事只能靠自己。累计续了七八次，只有一次是晚上十一点多才想起来，点完有效期立刻刷新，IP 和数据都没动。\n免费云服务器的系统盘不大，第一次装完 PostgreSQL 加 Nuxt 构建产物，磁盘就吃到七成。踩的坑是 Docker 镜像和旧日志一起堆，某天 pg_dump 直接失败。解决办法很土但管用：写个定时脚本，每周日凌晨把数据库导出成 sql.gz，只保留最近两份；docker system prune 和 journal 日志清理放同一个脚本里；Nuxt 的 .output 目录构建前先删旧的。内存 600MB 常驻也得盯着，PostgreSQL 的 shared_buffers 我压到 128MB，Redis 设了 maxmemory，不至于把 1G 的机器顶到 swap。顺便说一句，免费虚拟主机那边我也开了一个放静态页面，走 FTP 上传、数据库单独建、维护公告在面板里能看到，拿来练手挺合适。\n机器重启之后服务没起来，是我第三次踩的坑。一开始直接用 nohup 跑，重启即失联。后来换成 systemd 单元：FastAPI 和 Nuxt 各写一个 service，Restart=always，After=network.target postgresql.service；Redis 用系统自带的单元管着。改完做了一次重启验证，三个服务自己爬起来，前端能访问，接口返回正常。提醒一点：Nuxt3 SSR 启动比后端慢，systemd 里给 ExecStartPre 加个几秒 sleep，避免它先起来连不上后端。另外防火墙规则别忘放行 80，我那次就是自启成功了但外网打不开，查了十分钟才发现。\n续期机制透明：5天一次，手动点，没有隐藏条件\n成本为零，心理负担也低：不用绑卡、不用签到\n资源对得上账：流量统计和 nginx 日志能对上，没见暗扣\n环境齐全：Docker、Node、Python 都现成\n工单响应尚可：提过两次，一次 VNC 黑屏、一次防火墙疑问，都在两小时内给了回复\n重启验证过：自启脚本跑通之后，断电式重启也不慌\n数据没丢过：七八次续期下来，库和卷都在\n适合当实验场：折腾坏了重装就行，不心疼\n学生做课设、自学 Linux、托管静态博客和简历页、调 API、跑点定时小脚本，这类轻量场景它够用；想上生产或者要高可用的，绕道。想试的自己搜“三丰云”官网，实名后创建实例，第一件事设好续期提醒，第二件事把备份脚本和自启单元配好。新手建议先从免费虚拟主机摸熟面板操作，再过渡到免费云服务器，少踩一半的坑。",
+          "link": "https://dev.to/king010/san-feng-yun-mian-fei-yun-fu-wu-qi-shi-ce-xin-shou-pai-lei-qing-dan-mei-5tian-xu-qi-ci-de-dian-di-ji-lu-87i",
+          "publishedOn": "2026-11-29T19:55:42.000Z",
+          "wordCount": 1324,
+          "title": "三丰云免费云服务器实测：新手排雷清单，每5天续期一次的点滴记录",
+          "imageUrl": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fb5s01sn5uruasm60v7tr.png"
+        },
+        {
+          "id": "https://dev.to/l0j0m/bosnian-language-usestate-je-jednako-mocno-kao-i-usereducer-5fdb",
+          "author": "Maja",
+          "description": "useState - objašenjenje\n\n\nPrema zvaničnoj React dokumentaciji, useState je kuka koja nam omogućava da dodajemo i mijenjamo stanja našim React komponentama.\nconst [state, setState] = useState(initialState)\n\ninitialState može sadržavati bilo kakve vrijednosti- od tekstualnog i numeričkog oblika do nizova i objekata.\n const [formState, setFormState] = useState({\n    imeKorisnika: \"\",\n    prezimeKorisnika: \"\",\n    slika: null,\n    slikaKorisnika: null,\n  });\n  const [imgPreview, setImgPreview] = useState({\n    slikaPreview: null,\n    slikaKorisnikPreview: null,\n  });\n\nformState i imgPreview su varijable koje nose stanja (states) i mijenjaju se, dok su setFormState i setImgPreview setter funkcije koje upravljaju promjenama stanja, dakle postavljaju nova stanja (vrijednosti).\nReact je specifičan…",
+          "link": "https://dev.to/l0j0m/bosnian-language-usestate-je-jednako-mocno-kao-i-usereducer-5fdb",
+          "publishedOn": "2026-11-29T19:54:45.000Z",
+          "wordCount": 2377,
+          "title": "[BOSNIAN LANGUAGE] useState je jednako moćno kao i useReducer",
+          "imageUrl": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fk8unz1yacuid9ssetkbs.jpg"
+        },
+        {
+          "id": "https://dev.to/thrumanshow/building-a-sovereign-ai-colony-from-a-smartphone-1oe1",
+          "author": "Cristhiam Leonardo Hernández Quiñonez",
+          "description": "I was building HormigasAIS, an evolving ecosystem for sovereign edge computing, distributed AI agents, lightweight communication protocols, and human-centred governance.\nThe name combines \"Hormigas,\" the Spanish word for ants, with AIS, meaning Artificial Intelligence System. The project was inspired by the way ant colonies coordinate complex activity without relying on a conventional central leader. I wanted to explore whether software agents could exchange lightweight digital signals, share knowledge, and coordinate tasks without sending every decision through a central cloud or controller.\nMy work began with a practical experiment involving solar energy, thermal sensors, and local measurements associated with geographic coordinates. I needed a small and autonomous environment that could…",
+          "link": "https://dev.to/thrumanshow/building-a-sovereign-ai-colony-from-a-smartphone-1oe1",
+          "publishedOn": "2026-11-29T19:54:04.000Z",
+          "wordCount": 2743,
+          "title": "Building a Sovereign AI Colony from a Smartphone",
+          "imageUrl": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fgsq1c7mh9j1dz76cmo02.png"
+        },
+        {
+          "id": "https://dev.to/tegos/http-query-in-laravel-the-cart-reads-we-moved-to-post-16mi",
+          "author": "Ivan Mykhavko",
+          "description": "In early 2024 I moved four cart endpoints from GET to POST. None of them writes anything. They read the cart, count totals, check if checkout is possible and load delivery schedules. The URL just got too long, and POST was the only verb that takes a body.\nThis year HTTP got a new method for exactly this case, and Laravel already supports it. So I went back to that cart to see if it is time to undo the hack.\nIn a project I work on, the frontend asks the backend about the items a customer selected in the cart. The API has no sessions, so the backend doesn't remember that selection: every read carries the list of item uuids, and a big cart sends hundreds of them:\nfinal class CartItemIndexRequest extends FormRequest\n{\n    public function rules(): array\n    {\n        return [\n            'filte…",
+          "link": "https://dev.to/tegos/http-query-in-laravel-the-cart-reads-we-moved-to-post-16mi",
+          "publishedOn": "2026-11-29T19:54:02.000Z",
+          "wordCount": 2868,
+          "title": "HTTP QUERY in Laravel: The Cart Reads We Moved to POST",
+          "imageUrl": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fraw.githubusercontent.com%2Ftegos-blog%2Farticle-http-query-method%2Frefs%2Fheads%2Fmain%2Fassets%2Fposter.jpg"
+        },
+        {
+          "id": "https://dev.to/alexiskroberson/an-agent-can-execute-a-release-a-human-still-owns-the-outcome-51nd",
+          "author": "Alexis Roberson",
+          "description": "When we automate a deployment, we trust the pipeline to carry out work that we would otherwise perform ourselves. We don't need to be present for every deployment to remain responsible for the application.\nAgents extend this practice into the release process, where decisions about how deployed functionality reaches users can also be delegated. An agent can examine a code change, recommend a release approach, and carry out an approved plan.\nWe remain responsible for how the released change affects the application and the people using it. Our engineering judgment shapes the decisions behind its delivery and determines what happens in response to its outcome.\nWhen we assign a release to an agent, we give it a defined set of tasks. Depending on the workflow, these can include recommending how …",
+          "link": "https://dev.to/alexiskroberson/an-agent-can-execute-a-release-a-human-still-owns-the-outcome-51nd",
+          "publishedOn": "2026-11-29T19:53:43.000Z",
+          "wordCount": 2164,
+          "title": "An Agent Can Execute a Release. A Human Still Owns the Outcome.",
+          "imageUrl": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fi6vaxouzeeshk1yr413j.png"
+        },
+        {
+          "id": "https://dev.to/contentplane/we-built-an-ai-presentation-maker-that-turns-a-sentence-into-a-designed-deck-3flh",
+          "author": "ContentPlane",
+          "description": "ContentPlane is a side project we built as a two-person team. It is an AI presentation maker: you describe your idea, or paste rough notes, and it writes the story and designs every slide on brand.\nA good deck still costs days. Founders, consultants, marketers and sales teams make decks constantly: investor updates, client proposals, sales pitches, class material. Most of that time goes into layout and rewriting, not thinking.\nPrompt or notes to outline to designed, editable slides\nBrand kits extracted from your website URL: colors, fonts, logo\nSlide-level AI edits: select a slide, say what to change\n39 themes, switch any time, and the layout holds\nReal-time collaboration on the same deck\nExport to PowerPoint, Google Slides, PDF, HTML or PNG, or publish the deck to a link\nThe homepage itself is a deck made with ContentPlane, which felt like the honest way to show what it produces.\nThe editor: does slide-level AI editing feel precise enough?\nExports: PPTX fidelity is where these tools usually fall apart, so we care a lot about it\nBrand kits from a URL: how close does it get to your real brand?\nFree to start, no credit card: https://contentplane.app/\nWe read everything, and harsh feedback is more useful than polite feedback.",
+          "link": "https://dev.to/contentplane/we-built-an-ai-presentation-maker-that-turns-a-sentence-into-a-designed-deck-3flh",
+          "publishedOn": "2026-11-29T19:53:33.000Z",
+          "wordCount": 1543,
+          "title": "We built an AI presentation maker that turns a sentence into a designed deck",
+          "imageUrl": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fglr513pkr9jeugsu3nto.png"
+        },
+        {
+          "id": "https://dev.to/cusicdigital/php2shell-cve-2026-109618-what-wordpress-and-woocommerce-owners-should-do-25fj",
+          "author": "Eamon Cusic, Jr.",
+          "description": "On October 21, 2026, the PHP project released emergency fixes for two critical vulnerabilities, CVE-2026-109618 and CVE-2026-109619, which the security press nicknamed \"PHP2Shell\". Both let an attacker run their own code on a web server without logging in to anything. Four weeks later, on November 19, two more critical PHP fixes followed.\nThese are not WordPress bugs, but every WordPress and WooCommerce site runs on PHP, so every one of them is affected until its server is updated. This post explains what happened in plain English, how to check whether your site is patched, and why sites on older PHP versions can't be patched at all.\nPHP's own security advisories describe four critical flaws:\nCVE-2026-109618, \"RCE via OOM corruption\" (October 21). When PHP runs out of memory at the wrong m…",
+          "link": "https://dev.to/cusicdigital/php2shell-cve-2026-109618-what-wordpress-and-woocommerce-owners-should-do-25fj",
+          "publishedOn": "2026-11-29T19:51:37.000Z",
+          "wordCount": 2154,
+          "title": "PHP2Shell (CVE-2026-109618): What WordPress and WooCommerce Owners Should Do",
+          "imageUrl": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2F4aft50563wh1yyzd3p46.png"
+        },
+        {
+          "id": "https://dev.to/techostop/why-freelance-developers-get-paid-late-and-the-invoice-follow-up-system-that-fixes-it-1d9i",
+          "author": "Techostop",
+          "description": "The invoice went out on a Tuesday. By Friday there was no reply. By the following Wednesday you were drafting a message that started with “just checking in,” deleting it, rewriting it, and wondering whether chasing the money would damage the relationship more than the delay itself.\nMost freelance developers do not have a payment problem. They have a follow-up problem. The work was delivered, the client intended to pay, and then the invoice sat in an inbox because nothing in the process made the next step obvious.\nRemote’s contractor data has put late payment among the most common financial stressors for independent workers, with a large share of freelancers reporting that invoices are paid late at least some of the time. The interesting part is not the number. It is the behavior that follo…",
+          "link": "https://dev.to/techostop/why-freelance-developers-get-paid-late-and-the-invoice-follow-up-system-that-fixes-it-1d9i",
+          "publishedOn": "2026-11-29T19:50:02.000Z",
+          "wordCount": 2708,
+          "title": "Why Freelance Developers Get Paid Late (and the Invoice Follow-Up System That Fixes It)",
+          "imageUrl": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fxdcwoeldvrz62c6h2dtm.png"
+        },
+        {
+          "id": "https://dev.to/arhumusmancs/how-ai-tools-are-changing-software-development-3c5a",
+          "author": "Arhum Usman",
+          "description": "Software development is evolving, and one of the most interesting changes is how artificial intelligence is becoming part of our everyday development workflow.\nNot long ago, turning an idea into a working application involved spending considerable time researching solutions, writing boilerplate code, designing interfaces, debugging errors, and connecting different components.\nToday, AI-powered development tools are changing how we approach many of these tasks.\nTools such as ChatGPT, Claude, GitHub Copilot, Cursor, and Google's Gemini are making it possible to move from an initial idea to a working prototype much faster.\nHowever, I think there is something important worth discussing: building software with AI is not simply about generating code. It is about knowing how to use these tools ef…",
+          "link": "https://dev.to/arhumusmancs/how-ai-tools-are-changing-software-development-3c5a",
+          "publishedOn": "2026-11-29T19:49:16.000Z",
+          "wordCount": 2042,
+          "title": "How AI Tools Are Changing Software Development",
+          "imageUrl": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Ffo1ksbmj0q3aeggbowvd.png"
+        },
+        {
+          "id": "https://dev.to/themaster112/i-built-a-calendar-on-my-desktop-because-i-kept-forgetting-deadlines-2cn3",
+          "author": "Anirudh",
+          "description": "People have always told me that my ability to memorize and retain information was a lot better than average. \nI had a hard time remembering deadlines. Every time I submitted something late, I told myself that I'd get it done before the next deadline. But I never did that. \nI tried setting alarms, writing down in day planners and pretty much everything in between. None worked. \nExasperated, I started searching for desktop calendar widgets. I found a few and tried them. That was when I happened upon the major issue. \nEvery one of them used lots of memory. And memory was a scarce resource in my laptop when I had Antigravity, VSCode and 83 Brave tabs running simultaneously. (Trust me, that number isn't made up. The below image is from an extension I use to keep my tabs saved just in case my la…",
+          "link": "https://dev.to/themaster112/i-built-a-calendar-on-my-desktop-because-i-kept-forgetting-deadlines-2cn3",
+          "publishedOn": "2026-11-29T19:49:06.000Z",
+          "wordCount": 1741,
+          "title": "I built a calendar on my desktop because I kept forgetting deadlines.",
+          "imageUrl": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2F8qdmwvzkd16crj11prsr.png"
+        },
+        {
+          "id": "https://dev.to/andreagomez/active-exploitation-of-cve-2026-133469-what-the-vates-advisory-establishes-aid",
+          "author": "andreagomez",
+          "description": "Active exploitation of CVE-2026-133469: what the Vates advisory establishes\n\n\n\n  \n  \n  The advisory goes beyond proof of concept\n\n\nCVE-2026-133469 is an authentication bypass in Vates Xen Orchestra. The project advisory explains the malformed cookie path and the token lookup that can return the first valid session. Vates adds a separate operational fact: the vulnerability has been exploited by a threat actor.\nThat statement changes how defenders should read the risk. A proof of concept establishes that the code path can fail. Active exploitation establishes that someone has used the failure against real infrastructure. The response should still be based on validated local evidence, but a vulnerable and reachable management plane now belongs in an urgent remediation queue.\nThe Vates advisor…",
+          "link": "https://dev.to/andreagomez/active-exploitation-of-cve-2026-133469-what-the-vates-advisory-establishes-aid",
+          "publishedOn": "2026-11-29T19:48:57.000Z",
+          "wordCount": 2091,
+          "title": "Active exploitation of CVE-2026-133469: what the Vates advisory establishes",
+          "imageUrl": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2F50mp5hxnv2zxi8q5e2fz.png"
+        },
+        {
+          "id": "https://dev.to/said_olano/process-improvement-for-java-teams-finding-and-fixing-the-constraints-that-slow-delivery-572h",
+          "author": "Said Olano",
+          "description": "Process Improvement for Java Teams: Finding and Fixing the Constraints That Slow Delivery\n\n\nMost teams that want to go faster start by asking people to work harder. They add overtime, push for more estimates, or add another review meeting. Usually that makes things worse. The work does not move faster because the bottleneck was never effort. It was a handoff that waited three days, a test environment that was shared by four teams, or a release process that required five approvals for a one-line config change.\nProcess improvement is the discipline of finding those constraints and removing them in a controlled way. After more than twenty years in software delivery, including several years managing teams that build Java services for fintech and digital banking, I have found that the most effe…",
+          "link": "https://dev.to/said_olano/process-improvement-for-java-teams-finding-and-fixing-the-constraints-that-slow-delivery-572h",
+          "publishedOn": "2026-11-29T19:48:29.000Z",
+          "wordCount": 3339,
+          "title": "🔄 Process Improvement for Java Teams: Finding and Fixing the Constraints That Slow Delivery",
+          "imageUrl": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fcfrgg1afq3gxer5v6y1e.png"
+        },
+        {
           "id": "https://dev.to/gde/inner-loops-in-practice-fresh-contexts-output-discipline-and-day-1-loops-416d",
           "author": "Darren \"Dazbo\" Lester",
           "description": "Part 4 of the series \"Beyond Vibe Coding: The Engineering Blueprint for Reliable AI Agents\"\nAgentic software development is drowning in fragmented buzzwords: Harness Engineering, Context Engineering, Loop Engineering, Spec-Driven Development, Inner Loops, and Outer Meta-Loops. Are they competing frameworks? Redundant prompt techniques? Or interlocking parts of a single machine?\nThis five-part series unifies these concepts into one cohesive architectural blueprint for building production software with AI without writing code manually:\nPart 1: From Vibing Chaos to Reliable Agents: The What, Why, and How of Harness Engineering\nWe diagnose the hangover of vibe coding, unpack the paradigm shift of shifting developer interventions left, establish our bedrock formula (Agent = Model + Harness), ex…",
@@ -5176,126 +5296,6 @@
           "wordCount": 1658,
           "title": "The Component System",
           "imageUrl": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fk970h96i5o3bm8yohs6r.png"
-        },
-        {
-          "id": "https://dev.to/anoymask/facestealer-fake-video-conferences-and-recorded-footage-used-to-induce-self-infection-and-steal-k6j",
-          "author": "Anoymask",
-          "description": "1. Basic Information\n\n\n\nArticle Name: North Korean Hackers Use Secretly Recorded Webcam Library of 900+ Tech Workers in $400M “FaceStealer” Crypto Theft Scheme\n\nPublished By: FBI\nPublication Date: 2026-11-12\nSource: FBI FLASH AC-111226-MS\n\nRelated Sources: FBI Special Page, US Department of Justice, Arctic Wolf, BleepingComputer\n\nRelated Malware: Cookie harvesters, keyloggers, screen capture tools, and backdoors used in the FaceStealer campaign (specific names not identified in public disclosures)\nRelated Threat Actors: State-sponsored actors from North Korea (also tracked as Sapphire Sleet, UNC1069, Dangerous Password, CryptoCore, APT38, BlueNoroff, and Stardust Chollima)\nRelated CVEs: None specified\nRelated Products: Zoom, Microsoft Teams, Telegram, LinkedIn, Slack, Discord, cryptocurren…",
-          "link": "https://dev.to/anoymask/facestealer-fake-video-conferences-and-recorded-footage-used-to-induce-self-infection-and-steal-k6j",
-          "publishedOn": "2026-11-15T01:33:13.000Z",
-          "wordCount": 3177,
-          "title": "FaceStealer: Fake Video Conferences and Recorded Footage Used to Induce Self-Infection and Steal Cryptocurrency and Developer Accounts",
-          "imageUrl": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fz2zln374y9qcl7by1jd1.png"
-        },
-        {
-          "id": "https://dev.to/playconsolestore1/play-console-account-complete-guide-for-developers-49jb",
-          "author": "Play Console Store",
-          "description": "Open your Play Console account and you're staring at one of the densest dashboards in software: dozens of menu items across seven sections, each controlling a different part of your app's life. Most developers learn only the three screens they need for launch day — upload, listing, release — and discover the rest during a crisis: a policy warning they can't find, a payout that never arrived, a crash spike with no alert configured.\nThis guide is the full tour. We'll walk through every major section of the Play Console account dashboard at play.google.com/console, explain what each screen actually does, and flag the settings most developers overlook until they need them. For account setup itself, the Help Center's registration guidance covers the $25 fee, identity verification, and choosing …",
-          "link": "https://dev.to/playconsolestore1/play-console-account-complete-guide-for-developers-49jb",
-          "publishedOn": "2026-11-15T01:31:57.000Z",
-          "wordCount": 3087,
-          "title": "Play Console Account: Complete Guide for Developers",
-          "imageUrl": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fjpjtlvnafj0j7r5v7sc1.png"
-        },
-        {
-          "id": "https://dev.to/debashish_ghosal/how-did-microsoft-outage-affect-you-were-you-tempted-or-forced-to-use-some-other-app-is-your-28jh",
-          "author": "Debashish Ghosal",
-          "description": "Why a Microsoft Outage Still Freezes the Whole Economy\n\n\n  \nDebashish Ghosal\n                    \n                  \n\n                \nNov 13\n        \n#discuss\n            #ai\n            #productivity\n            #bigtech\n        \n16 reactions\n            \nAdd Comment\n            \n        \n        \n          \n            1 min read",
-          "link": "https://dev.to/debashish_ghosal/how-did-microsoft-outage-affect-you-were-you-tempted-or-forced-to-use-some-other-app-is-your-28jh",
-          "publishedOn": "2026-11-15T01:31:45.000Z",
-          "wordCount": 1377,
-          "title": "How did Microsoft outage affect you? Were you tempted or forced to use some other app? Is your organization showing any backup plans for when this happens again?",
-          "imageUrl": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fnzdd77i96l4ha24ye71a.png"
-        },
-        {
-          "id": "https://dev.to/stackscale/summarize-emails-with-claude-ai-and-save-to-notion-no-code-2pod",
-          "author": "Stackscale",
-          "description": "You do not have an email problem — you have a re-reading problem. Learn how to summarize emails with claude ai so every client email turns itself into a three-line summary in Notion, with the action and the deadline already pulled out.\n  \n  \n\n\n\n  \n  \n  The problem\n\n\nA client sends a long email: a brief buried in paragraph four, a deadline tucked in the signature, a question you miss. You re-read it three times and still miss the ask, while the client waits.\nGmail catches the email, Make sends it to Claude, Claude writes a three-line summary with the action and the deadline, and Make saves it to Notion. Open Notion each morning and every email is already read for you — no code, no re-reading.\nYou need a Make account, a Claude API key, a Gmail inbox, and a free Notion account, plus two dummy…",
-          "link": "https://dev.to/stackscale/summarize-emails-with-claude-ai-and-save-to-notion-no-code-2pod",
-          "publishedOn": "2026-11-15T01:30:51.000Z",
-          "wordCount": 1883,
-          "title": "Summarize Emails with Claude AI and Save to Notion (No Code)",
-          "imageUrl": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2F3gyjd6jfja3czwx3666x.png"
-        },
-        {
-          "id": "https://dev.to/atsdatalabs/10-snowflake-interview-questions-for-data-engineers-2027-with-answers-12h0",
-          "author": "ATS Data Labs",
-          "description": "Snowflake questions test whether you understand what you pay for and why a query is fast or slow: storage versus compute, how pruning works, and which features keep pipelines cheap and correct. Here are 10 questions that come up in data-engineer interviews, each with a model answer. Product details were checked against Snowflake's documentation as of November 2026.\nLevel: Easy. What the interviewer is testing: whether you understand the core design, not just the marketing line.\nThree layers that scale independently. Storage: all table data in compressed, columnar micro-partitions in cloud object storage, managed by Snowflake. Compute: virtual warehouses, clusters of compute that run queries; many can read the same data at once without contention. Cloud services: the control layer for authe…",
-          "link": "https://dev.to/atsdatalabs/10-snowflake-interview-questions-for-data-engineers-2027-with-answers-12h0",
-          "publishedOn": "2026-11-15T01:30:00.000Z",
-          "wordCount": 2673,
-          "title": "10 Snowflake Interview Questions for Data Engineers (2027), with Answers",
-          "imageUrl": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fn6pz5gnz009pjy81a4ay.png"
-        },
-        {
-          "id": "https://dev.to/easyfreegames/a-13000-page-static-games-site-with-no-framework-and-the-robotstxt-rule-that-hid-our-css-from-50ic",
-          "author": "Easy Free Games",
-          "description": "This post was drafted by AI. The code, numbers and site are real.\nEasy Free Games is a browser games site with 3,800 HTML5 games in 9 languages. It has no framework, no database and no server code. One Python script writes plain HTML files, and Cloudflare Pages serves them.\nHere's what that setup looks like, and the parts that were harder than expected.\nAbout 13,000 HTML pages from one build\n9 languages: English at the root, the others in subfolders like /fr/ and /ar/\n\nAbout 2,800 lines of Python in build.py\n\nOne CSS file and one JS file for the whole site\nA games portal is almost all read-only pages. Nothing changes between requests, so there's no reason to render anything at request time. Static files are cheap to host, fast from a CDN, and easy for search engines to crawl.\nThe build rea…",
-          "link": "https://dev.to/easyfreegames/a-13000-page-static-games-site-with-no-framework-and-the-robotstxt-rule-that-hid-our-css-from-50ic",
-          "publishedOn": "2026-11-15T01:29:27.000Z",
-          "wordCount": 2063,
-          "title": "A 13,000-page static games site with no framework, and the robots.txt rule that hid our CSS from Google",
-          "imageUrl": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2F4wirycapvb3qib1w8h36.png"
-        },
-        {
-          "id": "https://dev.to/mariosfong/what-actually-happens-to-your-backups-during-a-ransomware-run-13ig",
-          "author": "Mario Fang",
-          "description": "It is 2am and a file server that has been idle for hours starts writing hard — .docx to .docx.locked, one file after another, as fast as the disk will go. Somewhere in that list is the folder your backup job finished writing to earlier that night.\nNothing in that sequence was aimed at your backup. It was simply reachable.\nThat distinction matters, because it is the whole reason \"we have backups\" so often turns out to be true and useless on the same morning. In the incident write-ups I've read over the years, the backup is almost never destroyed in a separate, dramatic second act. It goes down in the first pass, as ordinary traffic, and nobody notices until someone tries to restore.\nRansomware doesn't know your file names. It enumerates what the machine can see: local volumes, mapped drives…",
-          "link": "https://dev.to/mariosfong/what-actually-happens-to-your-backups-during-a-ransomware-run-13ig",
-          "publishedOn": "2026-11-15T01:29:14.000Z",
-          "wordCount": 2157,
-          "title": "What actually happens to your backups during a ransomware run",
-          "imageUrl": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fgsnzhxgz5i7qru7ruonl.png"
-        },
-        {
-          "id": "https://dev.to/finnoakley52947/tenant-isolated-thumbnail-backups-handling-storage-api-rate-limits-2bjh",
-          "author": "FinnOakley52947",
-          "description": "Short answer: If thumbnail uploads hit a storage API rate limit, add tenant-aware concurrency limits and exponential backoff before changing providers. For a customer-support system, the important constraint is tenant isolation: one noisy tenant's image-resize burst must not consume the retry budget for everyone else.\nMy default design is one bounded queue per tenant, a small concurrency limit, and exponential backoff for HTTP 429 responses. The backup object should be addressed by tenant and snapshot identity, so a restore selector never has to guess which customer's thumbnail it is reading. This is a boring design. Boring is useful here.\nResizing one uploaded image can produce several derivatives. Multiply that by a support inbox importing attachments, and a worker can send a burst of ti…",
-          "link": "https://dev.to/finnoakley52947/tenant-isolated-thumbnail-backups-handling-storage-api-rate-limits-2bjh",
-          "publishedOn": "2026-11-15T01:29:11.000Z",
-          "wordCount": 2605,
-          "title": "Tenant-Isolated Thumbnail Backups — Handling Storage API Rate Limits",
-          "imageUrl": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Flksxunhoscu0kod2oku9.png"
-        },
-        {
-          "id": "https://dev.to/franco_teddymangopuma_e/como-desarrolle-y-desplegue-una-aplicacion-web-con-react-firebase-firestore-y-github-actions-1cfk",
-          "author": "FRANCO TEDDY MANGO PUMA",
-          "description": "Introducción\nCuando desarrollamos una aplicación web, normalmente nos concentramos en que tenga una buena interfaz y que sus funciones trabajen correctamente. Sin embargo, una aplicación completa también necesita almacenar información, proteger los datos de sus usuarios y estar disponible desde Internet.\nEn este proyecto decidí desarrollar TaskFlow, una aplicación web para gestionar tareas personales utilizando React y Firebase Cloud Firestore como base de datos NoSQL. La idea fue construir un sistema sencillo, pero que permitiera trabajar con datos reales, implementar autenticación y automatizar su publicación en la nube.\nAdemás, quería comprobar cómo funcionaba un proyecto que no dependiera de una base de datos relacional tradicional como MySQL o SQL Server. Por eso elegí Firestore, que …",
-          "link": "https://dev.to/franco_teddymangopuma_e/como-desarrolle-y-desplegue-una-aplicacion-web-con-react-firebase-firestore-y-github-actions-1cfk",
-          "publishedOn": "2026-11-15T01:28:57.000Z",
-          "wordCount": 4166,
-          "title": "Cómo desarrollé y desplegué una aplicación web con React, Firebase Firestore y GitHub Actions",
-          "imageUrl": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2F1nszzoxb1yad3doaawc2.png"
-        },
-        {
-          "id": "https://dev.to/haseebthedev0/balancing-geofencing-precision-and-battery-life-in-android-j88",
-          "author": "Haseeb",
-          "description": "It was the final twenty minutes of a silent meditation retreat. I had triple-checked my pockets, or so I thought. Just as the room reached absolute stillness, a high-pitched notification sound erupted from my jacket. It wasn't just a simple chime; it was a loud, repetitive alert for a calendar event I had forgotten to dismiss. The collective sigh of thirty people was heavy enough to crush my soul. I left that room realizing that manual sound management is a broken system, and I needed to automate my phone's silence protocols permanently.\nThe fundamental issue is that humans are terrible at context switching. We are excellent at setting reminders, but we are consistently bad at remembering to toggle system settings when our physical environment changes. We walk into a classroom, a movie the…",
-          "link": "https://dev.to/haseebthedev0/balancing-geofencing-precision-and-battery-life-in-android-j88",
-          "publishedOn": "2026-11-15T01:27:51.000Z",
-          "wordCount": 2328,
-          "title": "Balancing Geofencing Precision and Battery Life in Android",
-          "imageUrl": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2F6lh3aftf1abqas2a3yox.png"
-        },
-        {
-          "id": "https://dev.to/maptosite/a-json-column-is-a-schema-decision-measuring-50000-orders-in-sqlite-and-d1-18i1",
-          "author": "MapToSite",
-          "description": "An order with three lines. There are two ways to keep it in SQLite:\nCREATE TABLE order_items(order_id INTEGER, line_no INTEGER, sku TEXT,\n                         qty INTEGER, price_cents INTEGER, title TEXT,\n                         PRIMARY KEY(order_id, line_no));\n\nCREATE TABLE orders(id INTEGER PRIMARY KEY, placed_at TEXT, customer TEXT,\n                    status TEXT, items TEXT NOT NULL);   -- JSON array\n\nThe second one is easier to write code against. You fetch an order, you have the order, lines included. No join, no ordering column, no \"did I forget a line\" bug. Every tutorial that introduces a JSON column says some version of this, and it is true.\nWhat none of those tutorials say is what the convenience costs at the specific points where a shop actually reads its own data: the da…",
-          "link": "https://dev.to/maptosite/a-json-column-is-a-schema-decision-measuring-50000-orders-in-sqlite-and-d1-18i1",
-          "publishedOn": "2026-11-15T01:27:36.000Z",
-          "wordCount": 4815,
-          "title": "A JSON column is a schema decision: measuring 50,000 orders in SQLite and D1",
-          "imageUrl": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2F1pwkl7g0ujrlp5yo5yww.png"
-        },
-        {
-          "id": "https://dev.to/jeff_pdc/mcp-logging-that-redacts-pii-before-it-hits-the-log-3g1p",
-          "author": "Jeff",
-          "description": "Quick answer: An MCP server should pass every log line through a redaction layer before it is written, so personal data and secrets never land in plaintext. Prefer structured fields over dumping whole objects, mask known sensitive fields such as email, phone, card numbers, and Authorization headers, use pattern matching for free text, and log request and response bodies only when needed. Redaction happens at write time, not as a later cleanup pass.\nTool calls and their errors are exactly what you want to record for debugging, but the same calls carry user input, identifiers, and credentials. Logs also tend to be copied into monitoring, archives, and exports, and they can be retained far longer than the original request, so a single unmasked line spreads widely. The Authorization header, a …",
-          "link": "https://dev.to/jeff_pdc/mcp-logging-that-redacts-pii-before-it-hits-the-log-3g1p",
-          "publishedOn": "2026-11-15T01:27:28.000Z",
-          "wordCount": 2018,
-          "title": "MCP Logging That Redacts PII Before It Hits the Log",
-          "imageUrl": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fb65blfy35h7g54n3g26a.png"
         }
       ]
     },
@@ -5461,6 +5461,176 @@
       "feedUrl": "https://news.ycombinator.com/rss",
       "siteUrl": "https://news.ycombinator.com/",
       "articles": [
+        {
+          "id": "https://arclikes.com/",
+          "author": null,
+          "description": "Comments",
+          "link": "https://arclikes.com/",
+          "publishedOn": "2026-11-29T18:35:45.000Z",
+          "wordCount": 1200,
+          "title": "A curated selection of Arc-inspired browsers",
+          "imageUrl": "https://arclikes.com/media/pages/home/8eec89faa4-1794985715/og-home-1200x630-crop.png"
+        },
+        {
+          "id": "https://wideband.dev/app?promo=HACKERNEWS",
+          "author": null,
+          "description": "Comments",
+          "link": "https://wideband.dev/app?promo=HACKERNEWS",
+          "publishedOn": "2026-11-29T18:35:17.000Z",
+          "wordCount": 89,
+          "title": "Show HN: Flat fee inference limited by speed, not tokens",
+          "imageUrl": null
+        },
+        {
+          "id": "https://www.jannis.io/why-i-cant-sell-you-a-eur1-email-inbox/",
+          "author": null,
+          "description": "Comments",
+          "link": "https://www.jannis.io/why-i-cant-sell-you-a-eur1-email-inbox/",
+          "publishedOn": "2026-11-29T18:35:02.000Z",
+          "wordCount": null,
+          "title": "Why I can't sell you a €1 email inbox",
+          "imageUrl": null
+        },
+        {
+          "id": "https://ailately.com/articles/chip-smuggling-route-to-china",
+          "author": null,
+          "description": "Comments",
+          "link": "https://ailately.com/articles/chip-smuggling-route-to-china",
+          "publishedOn": "2026-11-29T18:28:11.000Z",
+          "wordCount": 8193,
+          "title": "Four federal cases trace $974M in Nvidia chips and servers to China",
+          "imageUrl": "https://ailately.com/articles/chip-smuggling-route-to-china/opengraph-image?29d01c70ad841a73"
+        },
+        {
+          "id": "https://blog.jim-nielsen.com/2026/have-you-tried-your-agent/",
+          "author": null,
+          "description": "Comments",
+          "link": "https://blog.jim-nielsen.com/2026/have-you-tried-your-agent/",
+          "publishedOn": "2026-11-29T18:04:50.000Z",
+          "wordCount": 790,
+          "title": "Have You Tried Using Your Agent?",
+          "imageUrl": null
+        },
+        {
+          "id": "https://dynomight.net/thanks-6/",
+          "author": null,
+          "description": "Comments",
+          "link": "https://dynomight.net/thanks-6/",
+          "publishedOn": "2026-11-29T18:03:47.000Z",
+          "wordCount": 2776,
+          "title": "Underrated reasons to be thankful VI",
+          "imageUrl": "https://dynomight.net/img/thanks-6/penguin.jpg"
+        },
+        {
+          "id": "https://www.expressvpn.com/research/2billion-credentials-exposed",
+          "author": null,
+          "description": "Comments",
+          "link": "https://www.expressvpn.com/research/2billion-credentials-exposed",
+          "publishedOn": "2026-11-29T17:26:09.000Z",
+          "wordCount": 4185,
+          "title": "Nearly 2B credentials exposed in a publicly accessible database",
+          "imageUrl": "https://www.expressvpn.com/wp-ws-cache/uploads-expressvpn/2026/11/nearly_2_billion_credentials_exposed_in_a_publicly_accessible_database.jpg"
+        },
+        {
+          "id": "https://arxiv.org/abs/2611.27425",
+          "author": null,
+          "description": "Comments",
+          "link": "https://arxiv.org/abs/2611.27425",
+          "publishedOn": "2026-11-29T17:12:02.000Z",
+          "wordCount": 659,
+          "title": "TrojanMaxxing: One-shotting VLM backdoors with weight-space programming",
+          "imageUrl": "/static/browse/0.3.4/images/arxiv-logo-fb.png"
+        },
+        {
+          "id": "https://bencane.com/posts/2026-11-25-failover-often/",
+          "author": null,
+          "description": "Comments",
+          "link": "https://bencane.com/posts/2026-11-25-failover-often/",
+          "publishedOn": "2026-11-29T17:02:54.000Z",
+          "wordCount": 1224,
+          "title": "If you want failover to work well, use it often",
+          "imageUrl": "https://bencane.com/assets/images/posts/2026-11-25-failover-often.png"
+        },
+        {
+          "id": "https://eladorbach.com/writing/rolling-shutter-multispectral/",
+          "author": null,
+          "description": "Comments",
+          "link": "https://eladorbach.com/writing/rolling-shutter-multispectral/",
+          "publishedOn": "2026-11-29T16:37:15.000Z",
+          "wordCount": 824,
+          "title": "Spectral imaging through time – Elad Orbach",
+          "imageUrl": null
+        },
+        {
+          "id": "https://bbenchoff.com/pages/Salesforce.html",
+          "author": null,
+          "description": "Comments",
+          "link": "https://bbenchoff.com/pages/Salesforce.html",
+          "publishedOn": "2026-11-29T16:32:52.000Z",
+          "wordCount": 5031,
+          "title": "Salesforce: Turning a Freescale Dev Board into a Macintosh",
+          "imageUrl": "https://bbenchoff.com/images/Sosumi/SalesforceSocial.jpg"
+        },
+        {
+          "id": "https://torrentfreak.com/nvidia-seeded-pirated-books-and-shared-them-with-adobe-authors-allege/",
+          "author": null,
+          "description": "Comments",
+          "link": "https://torrentfreak.com/nvidia-seeded-pirated-books-and-shared-them-with-adobe-authors-allege/",
+          "publishedOn": "2026-11-29T16:24:27.000Z",
+          "wordCount": 1785,
+          "title": "Nvidia Seeded Pirated Books and Shared Them with Adobe, Authors Allege",
+          "imageUrl": null
+        },
+        {
+          "id": "https://github.com/sctplab/usrsctp",
+          "author": null,
+          "description": "Comments",
+          "link": "https://github.com/sctplab/usrsctp",
+          "publishedOn": "2026-11-29T15:51:41.000Z",
+          "wordCount": 557,
+          "title": "A portable SCTP userland stack",
+          "imageUrl": "https://opengraph.githubassets.com/b97832b45853c5fb0c285bf7c4807e903017e7b2cf72b3b5e8ba3c3f90f3d50d/sctplab/usrsctp"
+        },
+        {
+          "id": "https://riccardobusetti.me/posts/why-i-like-working-on-hard-problems",
+          "author": null,
+          "description": "Comments",
+          "link": "https://riccardobusetti.me/posts/why-i-like-working-on-hard-problems",
+          "publishedOn": "2026-11-29T14:43:03.000Z",
+          "wordCount": 2116,
+          "title": "I Like Working on Hard Problems",
+          "imageUrl": "https://riccardobusetti.me/posts/why-i-like-working-on-hard-problems/social-card.jpg"
+        },
+        {
+          "id": "https://shkspr.mobi/blog/2026/11/your-family-should-have-a-shared-two-factor-authentication-code/",
+          "author": null,
+          "description": "Comments",
+          "link": "https://shkspr.mobi/blog/2026/11/your-family-should-have-a-shared-two-factor-authentication-code/",
+          "publishedOn": "2026-11-29T13:02:00.000Z",
+          "wordCount": null,
+          "title": "Your family should have a shared two-factor authentication code",
+          "imageUrl": null
+        },
+        {
+          "id": "https://github.com/abedegno/borland-reborn",
+          "author": null,
+          "description": "Comments",
+          "link": "https://github.com/abedegno/borland-reborn",
+          "publishedOn": "2026-11-29T12:51:39.000Z",
+          "wordCount": 1930,
+          "title": "Borland's DOS compilers, rebuilt from their own binaries",
+          "imageUrl": "https://repository-images.githubusercontent.com/1455056972/637cd5ed-6659-42e1-8ed0-948c02cf0956"
+        },
+        {
+          "id": "https://github.com/google-antigravity/antigravity-cli/issues/1890",
+          "author": null,
+          "description": "Comments",
+          "link": "https://github.com/google-antigravity/antigravity-cli/issues/1890",
+          "publishedOn": "2026-11-29T10:46:31.000Z",
+          "wordCount": 9649,
+          "title": "Google Antigravity ACP using \"custom-agent\" consumes 4x quota per token",
+          "imageUrl": "https://opengraph.githubassets.com/951a9f4296329e6ca61f66f35756075e30d32e3da07fb2bccee569728fdd6a61/google-antigravity/antigravity-cli/issues/1890"
+        },
         {
           "id": "https://www.science.org/content/article/enormous-fear-scientist-shares-arrest-ice-despite-pristine-paper-trail",
           "author": null,
@@ -5760,6 +5930,26 @@
           "wordCount": 4545,
           "title": "Physics Breakthrough Simulator",
           "imageUrl": null
+        },
+        {
+          "id": "https://tldraw.dev/blog/a-review-of-design-tool-hover-areas",
+          "author": null,
+          "description": "Comments",
+          "link": "https://tldraw.dev/blog/a-review-of-design-tool-hover-areas",
+          "publishedOn": "2026-11-28T14:49:00.000Z",
+          "wordCount": 5801,
+          "title": "An exhaustive review of design tool hover areas",
+          "imageUrl": "https://cdn.sanity.io/images/ij3ytvrl/production/a375128226d836e98c9595e1c1f1e3b9f5c27c97-1200x630.png?w=1200&fit=max"
+        },
+        {
+          "id": "https://eclecticlight.co/2026/11/28/disk-utility-needs-loving-care-and-attention/",
+          "author": null,
+          "description": "Comments",
+          "link": "https://eclecticlight.co/2026/11/28/disk-utility-needs-loving-care-and-attention/",
+          "publishedOn": "2026-11-28T14:37:45.000Z",
+          "wordCount": 6701,
+          "title": "Disk Utility needs loving care and attention",
+          "imageUrl": "https://eclecticlight.co/wp-content/uploads/2017/10/diskutilsierra01.png"
         },
         {
           "id": "https://github.com/RiccardoSottini/AffrescoUI",
@@ -6082,6 +6272,16 @@
           "imageUrl": null
         },
         {
+          "id": "https://lisyarus.github.io/blog/posts/revisiting-importance-sampling.html",
+          "author": null,
+          "description": "Comments",
+          "link": "https://lisyarus.github.io/blog/posts/revisiting-importance-sampling.html",
+          "publishedOn": "2026-11-27T15:10:45.000Z",
+          "wordCount": 2331,
+          "title": "Revisiting Importance Sampling",
+          "imageUrl": "/blog/media/revisiting-importance-sampling/cover.png"
+        },
+        {
           "id": "https://bouncemarket.minhanhday.com/",
           "author": null,
           "description": "Comments",
@@ -6110,6 +6310,16 @@
           "wordCount": 11442,
           "title": "Rayshader 1.0: Exit the Matrix",
           "imageUrl": null
+        },
+        {
+          "id": "https://github.com/BobClawblaw/torqwave",
+          "author": null,
+          "description": "Comments",
+          "link": "https://github.com/BobClawblaw/torqwave",
+          "publishedOn": "2026-11-27T14:10:37.000Z",
+          "wordCount": 20560,
+          "title": "Torqwave – Open-source C++20/JUCE spectral audio editor and DAW (AGPL-3.0)",
+          "imageUrl": "https://opengraph.githubassets.com/c8b39ebfca62ae50dc2c35c0ca2cd0d019b04d30023e8e0af370cb07921e94b6/BobClawblaw/torqwave"
         },
         {
           "id": "https://www.spritefusion.com/blog/making-a-fantasy-map-like-a-16th-century-atlas",
@@ -6162,6 +6372,16 @@
           "imageUrl": "https://www.eff.org/files/banner_library/age_verification-cell_phone-access_denied.png"
         },
         {
+          "id": "https://marmot.gaurav.zip/",
+          "author": null,
+          "description": "Comments",
+          "link": "https://marmot.gaurav.zip/",
+          "publishedOn": "2026-11-27T12:18:04.000Z",
+          "wordCount": 2709,
+          "title": "Marmot, an Alternative Go Compiler",
+          "imageUrl": "https://marmot.gaurav.zip/og.png"
+        },
+        {
           "id": "https://eprint.iacr.org/2026/3020.pdf",
           "author": null,
           "description": "Comments",
@@ -6190,6 +6410,16 @@
           "wordCount": 4382,
           "title": "Pizza history: AI agent's cardless purchase is a first for UK",
           "imageUrl": "https://i.guim.co.uk/img/media/bf6bce003fbe74cd0f36f89414dd7b2fb6f3888f/996_0_5020_4016/master/5020.jpg?width=1200&height=630&quality=85&auto=format&fit=crop&precrop=40:21,offset-x50,offset-y0&overlay-align=bottom%2Cleft&overlay-width=100p&overlay-base64=L2ltZy9zdGF0aWMvb3ZlcmxheXMvdGctZGVmYXVsdC5wbmc&enable=upscale&s=6e41aab7f165bd34c72c23b2fdf8e018"
+        },
+        {
+          "id": "https://healeycodes.com/the-math-behind-counter-strike-surfing",
+          "author": null,
+          "description": "Comments",
+          "link": "https://healeycodes.com/the-math-behind-counter-strike-surfing",
+          "publishedOn": "2026-11-27T10:47:20.000Z",
+          "wordCount": 13174,
+          "title": "The Math Behind Counter-Strike Surfing",
+          "imageUrl": null
         },
         {
           "id": "https://twitter.com/RealAstropulse/status/2126119408997466389",
@@ -6680,6 +6910,16 @@
           "wordCount": 720,
           "title": "An algebraic quantization of gravity from the null cone",
           "imageUrl": "/static/browse/0.3.4/images/arxiv-logo-fb.png"
+        },
+        {
+          "id": "https://news.ncsu.edu/2026/11/why-single-event-burnout-happens/",
+          "author": null,
+          "description": "Comments",
+          "link": "https://news.ncsu.edu/2026/11/why-single-event-burnout-happens/",
+          "publishedOn": "2026-11-26T05:14:09.000Z",
+          "wordCount": 4357,
+          "title": "Study explains why radiation-triggered failures occur in electronics",
+          "imageUrl": "https://news.ncsu.edu/wp-content/uploads/2026/11/Collazo-SEB-HEADER-1500.jpg"
         },
         {
           "id": "https://fosscomics.com/posts/17.%20Lions%27%20Commentary%20on%20Unix/",
@@ -12490,126 +12730,6 @@
           "wordCount": null,
           "title": "Why did some Apollo missions carry a grenade launcher?",
           "imageUrl": null
-        },
-        {
-          "id": "https://nick-black.com/dankwiki/index.php?title=Book_list_for_streetfighting_computer_scientists",
-          "author": null,
-          "description": "Comments",
-          "link": "https://nick-black.com/dankwiki/index.php?title=Book_list_for_streetfighting_computer_scientists",
-          "publishedOn": "2026-11-15T07:08:50.000Z",
-          "wordCount": 967,
-          "title": "Book list for streetfighting computer scientists",
-          "imageUrl": "https://nick-black.com/dankwiki/resources/assets/orca.jpg"
-        },
-        {
-          "id": "https://netbsd.org/~nia/disk-encrypt/",
-          "author": null,
-          "description": "Comments",
-          "link": "https://netbsd.org/~nia/disk-encrypt/",
-          "publishedOn": "2026-11-15T05:29:54.000Z",
-          "wordCount": 4319,
-          "title": "Disk encryption on NetBSD – achieving secrecy",
-          "imageUrl": null
-        },
-        {
-          "id": "https://runkiri.com/",
-          "author": null,
-          "description": "Comments",
-          "link": "https://runkiri.com/",
-          "publishedOn": "2026-11-15T04:40:41.000Z",
-          "wordCount": 1889,
-          "title": "Kiri – The Modern Container Runtime",
-          "imageUrl": "https://runkiri.com/assets/og-image.png?v=2"
-        },
-        {
-          "id": "https://github.com/matheuzgomes/gawain",
-          "author": null,
-          "description": "Comments",
-          "link": "https://github.com/matheuzgomes/gawain",
-          "publishedOn": "2026-11-15T04:39:25.000Z",
-          "wordCount": 3827,
-          "title": "Show HN: Gawain – Require type hints on all Python variables",
-          "imageUrl": "https://opengraph.githubassets.com/8974880969a20c1339e15464bca8359db264443c672b7b6dd5aa454fa1fd7cbd/matheuzgomes/gawain"
-        },
-        {
-          "id": "https://github.com/Tthanh2k6/turbo-browser-mcp",
-          "author": null,
-          "description": "Comments",
-          "link": "https://github.com/Tthanh2k6/turbo-browser-mcp",
-          "publishedOn": "2026-11-15T04:09:11.000Z",
-          "wordCount": 10397,
-          "title": "Show HN: Turbo-Browser-MCP – Batch forms, DOM deltas and submit guards for MCP",
-          "imageUrl": "https://opengraph.githubassets.com/b1b924272fa2a823789b23113407d4a05449c0903388cbb0a9f0ed8a3cf02746/Tthanh2k6/turbo-browser-mcp"
-        },
-        {
-          "id": "https://aarol.dev/posts/zig-allocator/",
-          "author": null,
-          "description": "Comments",
-          "link": "https://aarol.dev/posts/zig-allocator/",
-          "publishedOn": "2026-11-15T03:34:58.000Z",
-          "wordCount": 1888,
-          "title": "It's all about the allocator",
-          "imageUrl": "https://aarol.dev/posts/zig-allocator/og.png"
-        },
-        {
-          "id": "https://blog.cmpxchg8b.com/2012/09/fun-with-constrained-programming.html",
-          "author": null,
-          "description": "Comments",
-          "link": "https://blog.cmpxchg8b.com/2012/09/fun-with-constrained-programming.html",
-          "publishedOn": "2026-11-15T02:45:57.000Z",
-          "wordCount": null,
-          "title": "Fun with Constrained Programming",
-          "imageUrl": null
-        },
-        {
-          "id": "https://jordi.inversethought.com/blog/25-of-my-favourite-modern-nes-games/",
-          "author": null,
-          "description": "Comments",
-          "link": "https://jordi.inversethought.com/blog/25-of-my-favourite-modern-nes-games/",
-          "publishedOn": "2026-11-15T02:41:25.000Z",
-          "wordCount": 17443,
-          "title": "My favourite modern NES games",
-          "imageUrl": null
-        },
-        {
-          "id": "https://www.eff.org/deeplinks/2026/11/were-asking-appeals-court-require-warrant-alpr-searches",
-          "author": null,
-          "description": "Comments",
-          "link": "https://www.eff.org/deeplinks/2026/11/were-asking-appeals-court-require-warrant-alpr-searches",
-          "publishedOn": "2026-11-15T02:00:54.000Z",
-          "wordCount": 1541,
-          "title": "We're Asking an Appeals Court to Require a Warrant for ALPR Searches",
-          "imageUrl": "https://www.eff.org/files/banner_library/siren_v._san_jose.png"
-        },
-        {
-          "id": "https://litnews.ai/articles/garciaguirre-samsung-sk-hynix-micron-dram-conspiracy-suit-survives-dismissal",
-          "author": null,
-          "description": "Comments",
-          "link": "https://litnews.ai/articles/garciaguirre-samsung-sk-hynix-micron-dram-conspiracy-suit-survives-dismissal",
-          "publishedOn": "2026-11-15T01:18:36.000Z",
-          "wordCount": 2599,
-          "title": "Court denies motion to dismiss DRAM price fixing case",
-          "imageUrl": "https://litnews.ai/og/default.png"
-        },
-        {
-          "id": "https://github.com/Robert-Cunningham/nozzle",
-          "author": null,
-          "description": "Comments",
-          "link": "https://github.com/Robert-Cunningham/nozzle",
-          "publishedOn": "2026-11-15T01:13:52.000Z",
-          "wordCount": 25722,
-          "title": "Nozzle: A streaming library that emits when possible and buffers where necessary",
-          "imageUrl": "https://opengraph.githubassets.com/e9ea43d55ac349f38f2425d9d71c3f2a10cd5eb65c1d466972137b15bcaea60d/Robert-Cunningham/nozzle"
-        },
-        {
-          "id": "https://bobbiec.github.io/jamaican-font.html",
-          "author": null,
-          "description": "Comments",
-          "link": "https://bobbiec.github.io/jamaican-font.html",
-          "publishedOn": "2026-11-15T00:56:45.000Z",
-          "wordCount": 401,
-          "title": "Show HN: A custom font based on the Jamaican flag alphabet",
-          "imageUrl": null
         }
       ]
     },
@@ -13782,16 +13902,6 @@
           "wordCount": 13284,
           "title": "Facebook To Discontinue Additional Profiles Starting 14 December 2026",
           "imageUrl": "https://www.lowyat.net/wp-content/uploads/2026/11/Facebook-Additional-Profile-1.webp"
-        },
-        {
-          "id": "https://www.lowyat.net/?p=409765",
-          "author": "John Law",
-          "description": "A campaign to reinstated Jensen Huang, former CEO and President of NVIDIA, going by the name “Stand By Jensen”, has now surpassed the 100,000 signature milestone. At the time of writing, the number, specifically, had already gone beyond 140,000 signatures. Of the more than 140,000 signatories, 6,981 of them are from within NVIDIA itself. That’s […]\nThe post “Stand With Jensen” Campaign To Reinstate Former NVIDIA CEO Surpasses 100,000 Signatures appeared first on Lowyat.NET.",
-          "link": "https://www.lowyat.net/2026/409765/stand-with-jensen-campaign-to-reinstate-former-nvidia-ceo-surpasses-100000-signatures/",
-          "publishedOn": "2026-11-15T07:50:53.000Z",
-          "wordCount": 13235,
-          "title": "“Stand With Jensen” Campaign To Reinstate Former NVIDIA CEO Surpasses 100,000 Signatures",
-          "imageUrl": "https://www.lowyat.net/wp-content/uploads/2026/11/Stand-by-Jensen-1-1240x630.webp"
         }
       ]
     },
@@ -14159,6 +14269,26 @@
       "feedUrl": "https://www.coindesk.com/arc/outboundfeeds/rss",
       "siteUrl": "https://www.coindesk.com/",
       "articles": [
+        {
+          "id": "81e68752-5508-4426-aca7-16503eff490f",
+          "author": "Aoyon Ashraf",
+          "description": "The 21-member group includes researchers from Stanford, MIT and Johns Hopkins. Coinbase says it has found no evidence of an immediate threat to crypto security.",
+          "link": "https://www.coindesk.com/tech/2026/11/29/top-cryptographers-form-review-group-as-rumors-swirl-over-ai-breakthroughs-in-encryption",
+          "publishedOn": "2026-11-29T18:27:05.000Z",
+          "wordCount": null,
+          "title": "Top cryptographers form review group as rumors swirl over AI breakthroughs in encryption",
+          "imageUrl": null
+        },
+        {
+          "id": "21c73a15-3247-486b-86b5-c73ba86fd3c8",
+          "author": "Ian Allison",
+          "description": "In an interview during Binance Blockchain Week in Bangkok, former Binance CEO Changpeng Zhao said he was shocked by clips of the Netflix show running on X.",
+          "link": "https://www.coindesk.com/business/2026/11/29/former-binance-boss-cz-blasts-outrageously-false-netflix-ftx-show-the-altruists",
+          "publishedOn": "2026-11-29T12:43:57.000Z",
+          "wordCount": null,
+          "title": "Binance founder CZ blasts ‘outrageously false’ Netflix FTX show ‘The Altruists’",
+          "imageUrl": null
+        },
         {
           "id": "2089659d-c615-45f5-ba3e-17d0e9c04f18",
           "author": "Francisco Rodrigues",
@@ -16178,26 +16308,6 @@
           "wordCount": null,
           "title": "Crypto insiders aren't counting on silver linings in Congress' 'lame duck' session",
           "imageUrl": null
-        },
-        {
-          "id": "046564e8-bc48-4f07-93a5-09d0a9282a7c",
-          "author": "Jamie Crawley",
-          "description": "ECB President Christine Lagarde will step down from her post in February 2027, and none of the primary candidates to succeed her are great fans of crypto.",
-          "link": "https://www.coindesk.com/policy/2026/11/14/changing-of-lagarde-how-the-candidates-to-be-next-ecb-president-view-bitcoin-stablecoins-and-cbdcs",
-          "publishedOn": "2026-11-15T07:00:00.000Z",
-          "wordCount": null,
-          "title": "Changing of Lagarde: How the candidates to be next ECB president view bitcoin, stablecoins and CBDCs",
-          "imageUrl": null
-        },
-        {
-          "id": "8dd3e265-033e-4c68-84a6-9f4605bdb788",
-          "author": "Omkar Godbole",
-          "description": "XRP tanked to its lowest level since November 2024 as ETF outflows and shrinking stablecoin supply add to pressure on crypto markets.",
-          "link": "https://www.coindesk.com/markets/2026/11/15/xrp-crashes-to-its-lowest-since-november-2024-as-money-leaves-crypto",
-          "publishedOn": "2026-11-15T02:50:57.000Z",
-          "wordCount": null,
-          "title": "XRP crashes to its lowest since November 2024 as money leaves crypto",
-          "imageUrl": null
         }
       ]
     },
@@ -16206,6 +16316,16 @@
       "feedUrl": "https://www.theblock.co/rss",
       "siteUrl": "https://www.theblock.co",
       "articles": [
+        {
+          "id": "2e2f44b6-4a3b-5def-88d2-059f8e79fc6a",
+          "author": "Zack Abrams",
+          "description": "Anthropic engineer Steve Weis, who drew attention to the group, said the group was not formed by the frontier AI lab.",
+          "link": "https://www.theblock.co/news/ecosystems/2026-11-29-leading-cryptography-researchers-launch-group-for-disclosing-cryptographic-breaks-447622",
+          "publishedOn": "2026-11-29T19:53:07.000Z",
+          "wordCount": null,
+          "title": "Leading cryptography researchers launch group for disclosing cryptographic breaks",
+          "imageUrl": null
+        },
         {
           "id": "2440f60d-06bc-5348-8b4f-46d8b0d3d04b",
           "author": "Zack Abrams",

@@ -22,8 +22,8 @@
             data-action="toggle-accordions"
             title="Click to toggle the day, Ctrl + click to toggle all."
           >
-            <time class="daily-heading-toggle__weekday js-offset-weekday" data-offset-date=2026-11-29 datetime="2026-11-29T11:25:47.000Z">2026-11-29</time>
-            <time class="daily-heading-toggle__date js-offset-date" data-offset-date=2026-11-29 datetime="2026-11-29T11:25:47.000Z"></time>
+            <time class="daily-heading-toggle__weekday js-offset-weekday" data-offset-date=2026-11-29 datetime="2026-11-29T19:55:42.000Z">2026-11-29</time>
+            <time class="daily-heading-toggle__date js-offset-date" data-offset-date=2026-11-29 datetime="2026-11-29T19:55:42.000Z"></time>
           </button>
         </h2>
         <ul class="sources card">
@@ -38,6 +38,332 @@
                   <a class="source-heading__link" href="https://dev.to">Open</a>
                 </h3>
                 <section class="articles-per-source">
+                    <article>
+                      <details
+                        class="article-expander"
+                        data-action="toggle-native-accordion"
+                        data-accordion-key="https://dev.to/king010/san-feng-yun-mian-fei-yun-fu-wu-qi-shi-ce-xin-shou-pai-lei-qing-dan-mei-5tian-xu-qi-ci-de-dian-di-ji-lu-87i"
+                        open
+                      >
+                        <summary class="article-expander__title">三丰云免费云服务器实测：新手排雷清单，每5天续期一次的点滴记录</summary>
+                        <a class="article-summary-link article-summary-box-outer" href="https://dev.to/king010/san-feng-yun-mian-fei-yun-fu-wu-qi-shi-ce-xin-shou-pai-lei-qing-dan-mei-5tian-xu-qi-ci-de-dian-di-ji-lu-87i">
+                          <div class="article-summary-box-inner media-object">
+                              <img src="https://media2.dev.to/dynamic/image/width&#x3D;1200,height&#x3D;627,fit&#x3D;cover,gravity&#x3D;auto,format&#x3D;auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fb5s01sn5uruasm60v7tr.png" loading="lazy" class="media-object__media article-image" />
+                            <span class="media-object__text">
+                              <span>上一篇写续期的时候语气有点飘了，这里先纠正一句：不是“一劳永逸”，而是每5天手动续一次，每次点完延长5天。写这篇的由头很简单，一个多月下来踩的坑都集中在三件事上：提醒设置、备份清理、开机自启。这篇就把我这台机器上的实际操作摊开讲，顺手给刚上手的朋友排个雷。
+配置还是1核1G、5M带宽，系统是Debian 12。上面跑三样东西：FastAPI + PostgreSQL 后端、Nuxt3 SSR 前端、Redis 缓存。观测到的负载很稳定，CPU 偶尔冲到 75~80%，平时在低位晃；内存常驻 600MB 左右，PostgreSQL 占大头，Redis 给 32MB 上限就够；5M 带宽扛日常访问绰绰有余，页面 SSR 出来首屏加载没卡过。说清楚属性：这是轻量、实验、备用的机器，不是生产级高可用方案，别把要紧业务压上去。
+前两次续期我全靠手机日历，差点漏掉一次——当天出门没带手机。后来的做法是双保险：手机日历提前半天提醒；再加一个 crontab 任务，在机器上每天打印一行到期倒计时到日志文件，ssh 上去的时候顺手看一眼。5天一个周期，节奏其实很紧，别指望自己记得住。还有一个细节：续期要登录控制台手动点，续一次延长5天，没有自动续期选项，所以提醒这件事只能靠自己。累计续了七八次，只有一次是晚上十一点多才想起来，点完有效期立刻刷新，IP 和数据都没动。
+免费云服务器的系统盘不大，第一次装完 PostgreSQL 加 Nuxt 构建产物，磁盘就吃到七成。踩的坑是 Docker 镜像和旧日志一起堆，某天 pg_dump 直接失败。解决办法很土但管用：写个定时脚本，每周日凌晨把数据库导出成 sql.gz，只保留最近两份；docker system prune 和 journal 日志清理放同一个脚本里；Nuxt 的 .output 目录构建前先删旧的。内存 600MB 常驻也得盯着，PostgreSQL 的 shared_buffers 我压到 128MB，Redis 设了 maxmemory，不至于把 1G 的机器顶到 swap。顺便说一句，免费虚拟主机那边我也开了一个放静态页面，走 FTP 上传、数据库单独建、维护公告在面板里能看到，拿来练手挺合适。
+机器重启之后服务没起来，是我第三次踩的坑。一开始直接用 nohup 跑，重启即失联。后来换成 systemd 单元：FastAPI 和 Nuxt 各写一个 service，Restart&#x3D;always，After&#x3D;network.target postgresql.service；Redis 用系统自带的单元管着。改完做了一次重启验证，三个服务自己爬起来，前端能访问，接口返回正常。提醒一点：Nuxt3 SSR 启动比后端慢，systemd 里给 ExecStartPre 加个几秒 sleep，避免它先起来连不上后端。另外防火墙规则别忘放行 80，我那次就是自启成功了但外网打不开，查了十分钟才发现。
+续期机制透明：5天一次，手动点，没有隐藏条件
+成本为零，心理负担也低：不用绑卡、不用签到
+资源对得上账：流量统计和 nginx 日志能对上，没见暗扣
+环境齐全：Docker、Node、Python 都现成
+工单响应尚可：提过两次，一次 VNC 黑屏、一次防火墙疑问，都在两小时内给了回复
+重启验证过：自启脚本跑通之后，断电式重启也不慌
+数据没丢过：七八次续期下来，库和卷都在
+适合当实验场：折腾坏了重装就行，不心疼
+学生做课设、自学 Linux、托管静态博客和简历页、调 API、跑点定时小脚本，这类轻量场景它够用；想上生产或者要高可用的，绕道。想试的自己搜“三丰云”官网，实名后创建实例，第一件事设好续期提醒，第二件事把备份脚本和自启单元配好。新手建议先从免费虚拟主机摸熟面板操作，再过渡到免费云服务器，少踩一半的坑。</span>
+                                &ensp;<span class="article-reading-time">(&hairsp;4
+                                  min&hairsp;)</span>
+                            </span>
+                          </div>
+                        </a>
+                      </details>
+                    </article>
+                    <article>
+                      <details
+                        class="article-expander"
+                        data-action="toggle-native-accordion"
+                        data-accordion-key="https://dev.to/l0j0m/bosnian-language-usestate-je-jednako-mocno-kao-i-usereducer-5fdb"
+                        open
+                      >
+                        <summary class="article-expander__title">[BOSNIAN LANGUAGE] useState je jednako moćno kao i useReducer</summary>
+                        <a class="article-summary-link article-summary-box-outer" href="https://dev.to/l0j0m/bosnian-language-usestate-je-jednako-mocno-kao-i-usereducer-5fdb">
+                          <div class="article-summary-box-inner media-object">
+                              <img src="https://media2.dev.to/dynamic/image/width&#x3D;1200,height&#x3D;627,fit&#x3D;cover,gravity&#x3D;auto,format&#x3D;auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fk8unz1yacuid9ssetkbs.jpg" loading="lazy" class="media-object__media article-image" />
+                            <span class="media-object__text">
+                              <span>useState - objašenjenje
+
+
+Prema zvaničnoj React dokumentaciji, useState je kuka koja nam omogućava da dodajemo i mijenjamo stanja našim React komponentama.
+const [state, setState] &#x3D; useState(initialState)
+
+initialState može sadržavati bilo kakve vrijednosti- od tekstualnog i numeričkog oblika do nizova i objekata.
+ const [formState, setFormState] &#x3D; useState({
+    imeKorisnika: &quot;&quot;,
+    prezimeKorisnika: &quot;&quot;,
+    slika: null,
+    slikaKorisnika: null,
+  });
+  const [imgPreview, setImgPreview] &#x3D; useState({
+    slikaPreview: null,
+    slikaKorisnikPreview: null,
+  });
+
+formState i imgPreview su varijable koje nose stanja (states) i mijenjaju se, dok su setFormState i setImgPreview setter funkcije koje upravljaju promjenama stanja, dakle postavljaju nova stanja (vrijednosti).
+React je specifičan…</span>
+                                &ensp;<span class="article-reading-time">(&hairsp;8
+                                  min&hairsp;)</span>
+                            </span>
+                          </div>
+                        </a>
+                      </details>
+                    </article>
+                    <article>
+                      <details
+                        class="article-expander"
+                        data-action="toggle-native-accordion"
+                        data-accordion-key="https://dev.to/thrumanshow/building-a-sovereign-ai-colony-from-a-smartphone-1oe1"
+                        open
+                      >
+                        <summary class="article-expander__title">Building a Sovereign AI Colony from a Smartphone</summary>
+                        <a class="article-summary-link article-summary-box-outer" href="https://dev.to/thrumanshow/building-a-sovereign-ai-colony-from-a-smartphone-1oe1">
+                          <div class="article-summary-box-inner media-object">
+                              <img src="https://media2.dev.to/dynamic/image/width&#x3D;1200,height&#x3D;627,fit&#x3D;cover,gravity&#x3D;auto,format&#x3D;auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fgsq1c7mh9j1dz76cmo02.png" loading="lazy" class="media-object__media article-image" />
+                            <span class="media-object__text">
+                              <span>I was building HormigasAIS, an evolving ecosystem for sovereign edge computing, distributed AI agents, lightweight communication protocols, and human-centred governance.
+The name combines &quot;Hormigas,&quot; the Spanish word for ants, with AIS, meaning Artificial Intelligence System. The project was inspired by the way ant colonies coordinate complex activity without relying on a conventional central leader. I wanted to explore whether software agents could exchange lightweight digital signals, share knowledge, and coordinate tasks without sending every decision through a central cloud or controller.
+My work began with a practical experiment involving solar energy, thermal sensors, and local measurements associated with geographic coordinates. I needed a small and autonomous environment that could…</span>
+                                &ensp;<span class="article-reading-time">(&hairsp;9
+                                  min&hairsp;)</span>
+                            </span>
+                          </div>
+                        </a>
+                      </details>
+                    </article>
+                    <article>
+                      <details
+                        class="article-expander"
+                        data-action="toggle-native-accordion"
+                        data-accordion-key="https://dev.to/tegos/http-query-in-laravel-the-cart-reads-we-moved-to-post-16mi"
+                        open
+                      >
+                        <summary class="article-expander__title">HTTP QUERY in Laravel: The Cart Reads We Moved to POST</summary>
+                        <a class="article-summary-link article-summary-box-outer" href="https://dev.to/tegos/http-query-in-laravel-the-cart-reads-we-moved-to-post-16mi">
+                          <div class="article-summary-box-inner media-object">
+                              <img src="https://media2.dev.to/dynamic/image/width&#x3D;1200,height&#x3D;627,fit&#x3D;cover,gravity&#x3D;auto,format&#x3D;auto/https%3A%2F%2Fraw.githubusercontent.com%2Ftegos-blog%2Farticle-http-query-method%2Frefs%2Fheads%2Fmain%2Fassets%2Fposter.jpg" loading="lazy" class="media-object__media article-image" />
+                            <span class="media-object__text">
+                              <span>In early 2024 I moved four cart endpoints from GET to POST. None of them writes anything. They read the cart, count totals, check if checkout is possible and load delivery schedules. The URL just got too long, and POST was the only verb that takes a body.
+This year HTTP got a new method for exactly this case, and Laravel already supports it. So I went back to that cart to see if it is time to undo the hack.
+In a project I work on, the frontend asks the backend about the items a customer selected in the cart. The API has no sessions, so the backend doesn&#x27;t remember that selection: every read carries the list of item uuids, and a big cart sends hundreds of them:
+final class CartItemIndexRequest extends FormRequest
+{
+    public function rules(): array
+    {
+        return [
+            &#x27;filte…</span>
+                                &ensp;<span class="article-reading-time">(&hairsp;10
+                                  min&hairsp;)</span>
+                            </span>
+                          </div>
+                        </a>
+                      </details>
+                    </article>
+                    <article>
+                      <details
+                        class="article-expander"
+                        data-action="toggle-native-accordion"
+                        data-accordion-key="https://dev.to/alexiskroberson/an-agent-can-execute-a-release-a-human-still-owns-the-outcome-51nd"
+                        open
+                      >
+                        <summary class="article-expander__title">An Agent Can Execute a Release. A Human Still Owns the Outcome.</summary>
+                        <a class="article-summary-link article-summary-box-outer" href="https://dev.to/alexiskroberson/an-agent-can-execute-a-release-a-human-still-owns-the-outcome-51nd">
+                          <div class="article-summary-box-inner media-object">
+                              <img src="https://media2.dev.to/dynamic/image/width&#x3D;1200,height&#x3D;627,fit&#x3D;cover,gravity&#x3D;auto,format&#x3D;auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fi6vaxouzeeshk1yr413j.png" loading="lazy" class="media-object__media article-image" />
+                            <span class="media-object__text">
+                              <span>When we automate a deployment, we trust the pipeline to carry out work that we would otherwise perform ourselves. We don&#x27;t need to be present for every deployment to remain responsible for the application.
+Agents extend this practice into the release process, where decisions about how deployed functionality reaches users can also be delegated. An agent can examine a code change, recommend a release approach, and carry out an approved plan.
+We remain responsible for how the released change affects the application and the people using it. Our engineering judgment shapes the decisions behind its delivery and determines what happens in response to its outcome.
+When we assign a release to an agent, we give it a defined set of tasks. Depending on the workflow, these can include recommending how …</span>
+                                &ensp;<span class="article-reading-time">(&hairsp;7
+                                  min&hairsp;)</span>
+                            </span>
+                          </div>
+                        </a>
+                      </details>
+                    </article>
+                    <article>
+                      <details
+                        class="article-expander"
+                        data-action="toggle-native-accordion"
+                        data-accordion-key="https://dev.to/contentplane/we-built-an-ai-presentation-maker-that-turns-a-sentence-into-a-designed-deck-3flh"
+                        open
+                      >
+                        <summary class="article-expander__title">We built an AI presentation maker that turns a sentence into a designed deck</summary>
+                        <a class="article-summary-link article-summary-box-outer" href="https://dev.to/contentplane/we-built-an-ai-presentation-maker-that-turns-a-sentence-into-a-designed-deck-3flh">
+                          <div class="article-summary-box-inner media-object">
+                              <img src="https://media2.dev.to/dynamic/image/width&#x3D;1200,height&#x3D;627,fit&#x3D;cover,gravity&#x3D;auto,format&#x3D;auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fglr513pkr9jeugsu3nto.png" loading="lazy" class="media-object__media article-image" />
+                            <span class="media-object__text">
+                              <span>ContentPlane is a side project we built as a two-person team. It is an AI presentation maker: you describe your idea, or paste rough notes, and it writes the story and designs every slide on brand.
+A good deck still costs days. Founders, consultants, marketers and sales teams make decks constantly: investor updates, client proposals, sales pitches, class material. Most of that time goes into layout and rewriting, not thinking.
+Prompt or notes to outline to designed, editable slides
+Brand kits extracted from your website URL: colors, fonts, logo
+Slide-level AI edits: select a slide, say what to change
+39 themes, switch any time, and the layout holds
+Real-time collaboration on the same deck
+Export to PowerPoint, Google Slides, PDF, HTML or PNG, or publish the deck to a link
+The homepage itself is a deck made with ContentPlane, which felt like the honest way to show what it produces.
+The editor: does slide-level AI editing feel precise enough?
+Exports: PPTX fidelity is where these tools usually fall apart, so we care a lot about it
+Brand kits from a URL: how close does it get to your real brand?
+Free to start, no credit card: https://contentplane.app/
+We read everything, and harsh feedback is more useful than polite feedback.</span>
+                                &ensp;<span class="article-reading-time">(&hairsp;5
+                                  min&hairsp;)</span>
+                            </span>
+                          </div>
+                        </a>
+                      </details>
+                    </article>
+                    <article>
+                      <details
+                        class="article-expander"
+                        data-action="toggle-native-accordion"
+                        data-accordion-key="https://dev.to/cusicdigital/php2shell-cve-2026-109618-what-wordpress-and-woocommerce-owners-should-do-25fj"
+                        open
+                      >
+                        <summary class="article-expander__title">PHP2Shell (CVE-2026-109618): What WordPress and WooCommerce Owners Should Do</summary>
+                        <a class="article-summary-link article-summary-box-outer" href="https://dev.to/cusicdigital/php2shell-cve-2026-109618-what-wordpress-and-woocommerce-owners-should-do-25fj">
+                          <div class="article-summary-box-inner media-object">
+                              <img src="https://media2.dev.to/dynamic/image/width&#x3D;1200,height&#x3D;627,fit&#x3D;cover,gravity&#x3D;auto,format&#x3D;auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2F4aft50563wh1yyzd3p46.png" loading="lazy" class="media-object__media article-image" />
+                            <span class="media-object__text">
+                              <span>On October 21, 2026, the PHP project released emergency fixes for two critical vulnerabilities, CVE-2026-109618 and CVE-2026-109619, which the security press nicknamed &quot;PHP2Shell&quot;. Both let an attacker run their own code on a web server without logging in to anything. Four weeks later, on November 19, two more critical PHP fixes followed.
+These are not WordPress bugs, but every WordPress and WooCommerce site runs on PHP, so every one of them is affected until its server is updated. This post explains what happened in plain English, how to check whether your site is patched, and why sites on older PHP versions can&#x27;t be patched at all.
+PHP&#x27;s own security advisories describe four critical flaws:
+CVE-2026-109618, &quot;RCE via OOM corruption&quot; (October 21). When PHP runs out of memory at the wrong m…</span>
+                                &ensp;<span class="article-reading-time">(&hairsp;7
+                                  min&hairsp;)</span>
+                            </span>
+                          </div>
+                        </a>
+                      </details>
+                    </article>
+                    <article>
+                      <details
+                        class="article-expander"
+                        data-action="toggle-native-accordion"
+                        data-accordion-key="https://dev.to/techostop/why-freelance-developers-get-paid-late-and-the-invoice-follow-up-system-that-fixes-it-1d9i"
+                        open
+                      >
+                        <summary class="article-expander__title">Why Freelance Developers Get Paid Late (and the Invoice Follow-Up System That Fixes It)</summary>
+                        <a class="article-summary-link article-summary-box-outer" href="https://dev.to/techostop/why-freelance-developers-get-paid-late-and-the-invoice-follow-up-system-that-fixes-it-1d9i">
+                          <div class="article-summary-box-inner media-object">
+                              <img src="https://media2.dev.to/dynamic/image/width&#x3D;1200,height&#x3D;627,fit&#x3D;cover,gravity&#x3D;auto,format&#x3D;auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fxdcwoeldvrz62c6h2dtm.png" loading="lazy" class="media-object__media article-image" />
+                            <span class="media-object__text">
+                              <span>The invoice went out on a Tuesday. By Friday there was no reply. By the following Wednesday you were drafting a message that started with “just checking in,” deleting it, rewriting it, and wondering whether chasing the money would damage the relationship more than the delay itself.
+Most freelance developers do not have a payment problem. They have a follow-up problem. The work was delivered, the client intended to pay, and then the invoice sat in an inbox because nothing in the process made the next step obvious.
+Remote’s contractor data has put late payment among the most common financial stressors for independent workers, with a large share of freelancers reporting that invoices are paid late at least some of the time. The interesting part is not the number. It is the behavior that follo…</span>
+                                &ensp;<span class="article-reading-time">(&hairsp;9
+                                  min&hairsp;)</span>
+                            </span>
+                          </div>
+                        </a>
+                      </details>
+                    </article>
+                    <article>
+                      <details
+                        class="article-expander"
+                        data-action="toggle-native-accordion"
+                        data-accordion-key="https://dev.to/arhumusmancs/how-ai-tools-are-changing-software-development-3c5a"
+                        open
+                      >
+                        <summary class="article-expander__title">How AI Tools Are Changing Software Development</summary>
+                        <a class="article-summary-link article-summary-box-outer" href="https://dev.to/arhumusmancs/how-ai-tools-are-changing-software-development-3c5a">
+                          <div class="article-summary-box-inner media-object">
+                              <img src="https://media2.dev.to/dynamic/image/width&#x3D;1200,height&#x3D;627,fit&#x3D;cover,gravity&#x3D;auto,format&#x3D;auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Ffo1ksbmj0q3aeggbowvd.png" loading="lazy" class="media-object__media article-image" />
+                            <span class="media-object__text">
+                              <span>Software development is evolving, and one of the most interesting changes is how artificial intelligence is becoming part of our everyday development workflow.
+Not long ago, turning an idea into a working application involved spending considerable time researching solutions, writing boilerplate code, designing interfaces, debugging errors, and connecting different components.
+Today, AI-powered development tools are changing how we approach many of these tasks.
+Tools such as ChatGPT, Claude, GitHub Copilot, Cursor, and Google&#x27;s Gemini are making it possible to move from an initial idea to a working prototype much faster.
+However, I think there is something important worth discussing: building software with AI is not simply about generating code. It is about knowing how to use these tools ef…</span>
+                                &ensp;<span class="article-reading-time">(&hairsp;7
+                                  min&hairsp;)</span>
+                            </span>
+                          </div>
+                        </a>
+                      </details>
+                    </article>
+                    <article>
+                      <details
+                        class="article-expander"
+                        data-action="toggle-native-accordion"
+                        data-accordion-key="https://dev.to/themaster112/i-built-a-calendar-on-my-desktop-because-i-kept-forgetting-deadlines-2cn3"
+                        open
+                      >
+                        <summary class="article-expander__title">I built a calendar on my desktop because I kept forgetting deadlines.</summary>
+                        <a class="article-summary-link article-summary-box-outer" href="https://dev.to/themaster112/i-built-a-calendar-on-my-desktop-because-i-kept-forgetting-deadlines-2cn3">
+                          <div class="article-summary-box-inner media-object">
+                              <img src="https://media2.dev.to/dynamic/image/width&#x3D;1200,height&#x3D;627,fit&#x3D;cover,gravity&#x3D;auto,format&#x3D;auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2F8qdmwvzkd16crj11prsr.png" loading="lazy" class="media-object__media article-image" />
+                            <span class="media-object__text">
+                              <span>People have always told me that my ability to memorize and retain information was a lot better than average. 
+I had a hard time remembering deadlines. Every time I submitted something late, I told myself that I&#x27;d get it done before the next deadline. But I never did that. 
+I tried setting alarms, writing down in day planners and pretty much everything in between. None worked. 
+Exasperated, I started searching for desktop calendar widgets. I found a few and tried them. That was when I happened upon the major issue. 
+Every one of them used lots of memory. And memory was a scarce resource in my laptop when I had Antigravity, VSCode and 83 Brave tabs running simultaneously. (Trust me, that number isn&#x27;t made up. The below image is from an extension I use to keep my tabs saved just in case my la…</span>
+                                &ensp;<span class="article-reading-time">(&hairsp;6
+                                  min&hairsp;)</span>
+                            </span>
+                          </div>
+                        </a>
+                      </details>
+                    </article>
+                    <article>
+                      <details
+                        class="article-expander"
+                        data-action="toggle-native-accordion"
+                        data-accordion-key="https://dev.to/andreagomez/active-exploitation-of-cve-2026-133469-what-the-vates-advisory-establishes-aid"
+                        open
+                      >
+                        <summary class="article-expander__title">Active exploitation of CVE-2026-133469: what the Vates advisory establishes</summary>
+                        <a class="article-summary-link article-summary-box-outer" href="https://dev.to/andreagomez/active-exploitation-of-cve-2026-133469-what-the-vates-advisory-establishes-aid">
+                          <div class="article-summary-box-inner media-object">
+                              <img src="https://media2.dev.to/dynamic/image/width&#x3D;1200,height&#x3D;627,fit&#x3D;cover,gravity&#x3D;auto,format&#x3D;auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2F50mp5hxnv2zxi8q5e2fz.png" loading="lazy" class="media-object__media article-image" />
+                            <span class="media-object__text">
+                              <span>Active exploitation of CVE-2026-133469: what the Vates advisory establishes
+
+
+
+  
+  
+  The advisory goes beyond proof of concept
+
+
+CVE-2026-133469 is an authentication bypass in Vates Xen Orchestra. The project advisory explains the malformed cookie path and the token lookup that can return the first valid session. Vates adds a separate operational fact: the vulnerability has been exploited by a threat actor.
+That statement changes how defenders should read the risk. A proof of concept establishes that the code path can fail. Active exploitation establishes that someone has used the failure against real infrastructure. The response should still be based on validated local evidence, but a vulnerable and reachable management plane now belongs in an urgent remediation queue.
+The Vates advisor…</span>
+                                &ensp;<span class="article-reading-time">(&hairsp;7
+                                  min&hairsp;)</span>
+                            </span>
+                          </div>
+                        </a>
+                      </details>
+                    </article>
+                    <article>
+                      <details
+                        class="article-expander"
+                        data-action="toggle-native-accordion"
+                        data-accordion-key="https://dev.to/said_olano/process-improvement-for-java-teams-finding-and-fixing-the-constraints-that-slow-delivery-572h"
+                        open
+                      >
+                        <summary class="article-expander__title">🔄 Process Improvement for Java Teams: Finding and Fixing the Constraints That Slow Delivery</summary>
+                        <a class="article-summary-link article-summary-box-outer" href="https://dev.to/said_olano/process-improvement-for-java-teams-finding-and-fixing-the-constraints-that-slow-delivery-572h">
+                          <div class="article-summary-box-inner media-object">
+                              <img src="https://media2.dev.to/dynamic/image/width&#x3D;1200,height&#x3D;627,fit&#x3D;cover,gravity&#x3D;auto,format&#x3D;auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fcfrgg1afq3gxer5v6y1e.png" loading="lazy" class="media-object__media article-image" />
+                            <span class="media-object__text">
+                              <span>Process Improvement for Java Teams: Finding and Fixing the Constraints That Slow Delivery
+
+
+Most teams that want to go faster start by asking people to work harder. They add overtime, push for more estimates, or add another review meeting. Usually that makes things worse. The work does not move faster because the bottleneck was never effort. It was a handoff that waited three days, a test environment that was shared by four teams, or a release process that required five approvals for a one-line config change.
+Process improvement is the discipline of finding those constraints and removing them in a controlled way. After more than twenty years in software delivery, including several years managing teams that build Java services for fintech and digital banking, I have found that the most effe…</span>
+                                &ensp;<span class="article-reading-time">(&hairsp;11
+                                  min&hairsp;)</span>
+                            </span>
+                          </div>
+                        </a>
+                      </details>
+                    </article>
                     <article>
                       <details
                         class="article-expander"
@@ -719,10 +1045,369 @@ Each step is solvable. CLI-Anything can call the browser. An Agent can fill the 
                     class="source-heading__name"
                     data-action="toggle-accordions"
                     title="Click to toggle the source, Ctrl + click to toggle all."
+                  >The Block</button>
+                  <a class="source-heading__link" href="https://www.theblock.co">Open</a>
+                </h3>
+                <section class="articles-per-source">
+                    <article>
+                      <details
+                        class="article-expander"
+                        data-action="toggle-native-accordion"
+                        data-accordion-key="2e2f44b6-4a3b-5def-88d2-059f8e79fc6a"
+                        open
+                      >
+                        <summary class="article-expander__title">Leading cryptography researchers launch group for disclosing cryptographic breaks</summary>
+                        <a class="article-summary-link article-summary-box-outer" href="https://www.theblock.co/news/ecosystems/2026-11-29-leading-cryptography-researchers-launch-group-for-disclosing-cryptographic-breaks-447622">
+                          <div class="article-summary-box-inner media-object">
+                            <span class="media-object__text">
+                              <span>Anthropic engineer Steve Weis, who drew attention to the group, said the group was not formed by the frontier AI lab.</span>
+                            </span>
+                          </div>
+                        </a>
+                      </details>
+                    </article>
+                </section>
+              </section>
+            </li>
+            <li class="card__section">
+              <section class="js-toggle-accordions-scope">
+                <h3 class="source-heading">
+                  <button
+                    class="source-heading__name"
+                    data-action="toggle-accordions"
+                    title="Click to toggle the source, Ctrl + click to toggle all."
                   >Hacker News</button>
                   <a class="source-heading__link" href="https://news.ycombinator.com/">Open</a>
                 </h3>
                 <section class="articles-per-source">
+                    <article>
+                      <details
+                        class="article-expander"
+                        data-action="toggle-native-accordion"
+                        data-accordion-key="https://arclikes.com/"
+                        open
+                      >
+                        <summary class="article-expander__title">A curated selection of Arc-inspired browsers</summary>
+                        <a class="article-summary-link article-summary-box-outer" href="https://arclikes.com/">
+                          <div class="article-summary-box-inner media-object">
+                              <img src="https://arclikes.com/media/pages/home/8eec89faa4-1794985715/og-home-1200x630-crop.png" loading="lazy" class="media-object__media article-image" />
+                            <span class="media-object__text">
+                              <span>Comments</span>
+                                &ensp;<span class="article-reading-time">(&hairsp;4
+                                  min&hairsp;)</span>
+                            </span>
+                          </div>
+                        </a>
+                      </details>
+                    </article>
+                    <article>
+                      <details
+                        class="article-expander"
+                        data-action="toggle-native-accordion"
+                        data-accordion-key="https://wideband.dev/app?promo&#x3D;HACKERNEWS"
+                        open
+                      >
+                        <summary class="article-expander__title">Show HN: Flat fee inference limited by speed, not tokens</summary>
+                        <a class="article-summary-link article-summary-box-outer" href="https://wideband.dev/app?promo&#x3D;HACKERNEWS">
+                          <div class="article-summary-box-inner media-object">
+                            <span class="media-object__text">
+                              <span>Comments</span>
+                            </span>
+                          </div>
+                        </a>
+                      </details>
+                    </article>
+                    <article>
+                      <details
+                        class="article-expander"
+                        data-action="toggle-native-accordion"
+                        data-accordion-key="https://www.jannis.io/why-i-cant-sell-you-a-eur1-email-inbox/"
+                        open
+                      >
+                        <summary class="article-expander__title">Why I can&#x27;t sell you a €1 email inbox</summary>
+                        <a class="article-summary-link article-summary-box-outer" href="https://www.jannis.io/why-i-cant-sell-you-a-eur1-email-inbox/">
+                          <div class="article-summary-box-inner media-object">
+                            <span class="media-object__text">
+                              <span>Comments</span>
+                            </span>
+                          </div>
+                        </a>
+                      </details>
+                    </article>
+                    <article>
+                      <details
+                        class="article-expander"
+                        data-action="toggle-native-accordion"
+                        data-accordion-key="https://ailately.com/articles/chip-smuggling-route-to-china"
+                        open
+                      >
+                        <summary class="article-expander__title">Four federal cases trace $974M in Nvidia chips and servers to China</summary>
+                        <a class="article-summary-link article-summary-box-outer" href="https://ailately.com/articles/chip-smuggling-route-to-china">
+                          <div class="article-summary-box-inner media-object">
+                              <img src="https://ailately.com/articles/chip-smuggling-route-to-china/opengraph-image?29d01c70ad841a73" loading="lazy" class="media-object__media article-image" />
+                            <span class="media-object__text">
+                              <span>Comments</span>
+                                &ensp;<span class="article-reading-time">(&hairsp;27
+                                  min&hairsp;)</span>
+                            </span>
+                          </div>
+                        </a>
+                      </details>
+                    </article>
+                    <article>
+                      <details
+                        class="article-expander"
+                        data-action="toggle-native-accordion"
+                        data-accordion-key="https://blog.jim-nielsen.com/2026/have-you-tried-your-agent/"
+                        open
+                      >
+                        <summary class="article-expander__title">Have You Tried Using Your Agent?</summary>
+                        <a class="article-summary-link article-summary-box-outer" href="https://blog.jim-nielsen.com/2026/have-you-tried-your-agent/">
+                          <div class="article-summary-box-inner media-object">
+                            <span class="media-object__text">
+                              <span>Comments</span>
+                                &ensp;<span class="article-reading-time">(&hairsp;3
+                                  min&hairsp;)</span>
+                            </span>
+                          </div>
+                        </a>
+                      </details>
+                    </article>
+                    <article>
+                      <details
+                        class="article-expander"
+                        data-action="toggle-native-accordion"
+                        data-accordion-key="https://dynomight.net/thanks-6/"
+                        open
+                      >
+                        <summary class="article-expander__title">Underrated reasons to be thankful VI</summary>
+                        <a class="article-summary-link article-summary-box-outer" href="https://dynomight.net/thanks-6/">
+                          <div class="article-summary-box-inner media-object">
+                              <img src="https://dynomight.net/img/thanks-6/penguin.jpg" loading="lazy" class="media-object__media article-image" />
+                            <span class="media-object__text">
+                              <span>Comments</span>
+                                &ensp;<span class="article-reading-time">(&hairsp;9
+                                  min&hairsp;)</span>
+                            </span>
+                          </div>
+                        </a>
+                      </details>
+                    </article>
+                    <article>
+                      <details
+                        class="article-expander"
+                        data-action="toggle-native-accordion"
+                        data-accordion-key="https://www.expressvpn.com/research/2billion-credentials-exposed"
+                        open
+                      >
+                        <summary class="article-expander__title">Nearly 2B credentials exposed in a publicly accessible database</summary>
+                        <a class="article-summary-link article-summary-box-outer" href="https://www.expressvpn.com/research/2billion-credentials-exposed">
+                          <div class="article-summary-box-inner media-object">
+                              <img src="https://www.expressvpn.com/wp-ws-cache/uploads-expressvpn/2026/11/nearly_2_billion_credentials_exposed_in_a_publicly_accessible_database.jpg" loading="lazy" class="media-object__media article-image" />
+                            <span class="media-object__text">
+                              <span>Comments</span>
+                                &ensp;<span class="article-reading-time">(&hairsp;14
+                                  min&hairsp;)</span>
+                            </span>
+                          </div>
+                        </a>
+                      </details>
+                    </article>
+                    <article>
+                      <details
+                        class="article-expander"
+                        data-action="toggle-native-accordion"
+                        data-accordion-key="https://arxiv.org/abs/2611.27425"
+                        open
+                      >
+                        <summary class="article-expander__title">TrojanMaxxing: One-shotting VLM backdoors with weight-space programming</summary>
+                        <a class="article-summary-link article-summary-box-outer" href="https://arxiv.org/abs/2611.27425">
+                          <div class="article-summary-box-inner media-object">
+                              <img src="/static/browse/0.3.4/images/arxiv-logo-fb.png" loading="lazy" class="media-object__media article-image" />
+                            <span class="media-object__text">
+                              <span>Comments</span>
+                                &ensp;<span class="article-reading-time">(&hairsp;2
+                                  min&hairsp;)</span>
+                            </span>
+                          </div>
+                        </a>
+                      </details>
+                    </article>
+                    <article>
+                      <details
+                        class="article-expander"
+                        data-action="toggle-native-accordion"
+                        data-accordion-key="https://bencane.com/posts/2026-11-25-failover-often/"
+                        open
+                      >
+                        <summary class="article-expander__title">If you want failover to work well, use it often</summary>
+                        <a class="article-summary-link article-summary-box-outer" href="https://bencane.com/posts/2026-11-25-failover-often/">
+                          <div class="article-summary-box-inner media-object">
+                              <img src="https://bencane.com/assets/images/posts/2026-11-25-failover-often.png" loading="lazy" class="media-object__media article-image" />
+                            <span class="media-object__text">
+                              <span>Comments</span>
+                                &ensp;<span class="article-reading-time">(&hairsp;4
+                                  min&hairsp;)</span>
+                            </span>
+                          </div>
+                        </a>
+                      </details>
+                    </article>
+                    <article>
+                      <details
+                        class="article-expander"
+                        data-action="toggle-native-accordion"
+                        data-accordion-key="https://eladorbach.com/writing/rolling-shutter-multispectral/"
+                        open
+                      >
+                        <summary class="article-expander__title">Spectral imaging through time – Elad Orbach</summary>
+                        <a class="article-summary-link article-summary-box-outer" href="https://eladorbach.com/writing/rolling-shutter-multispectral/">
+                          <div class="article-summary-box-inner media-object">
+                            <span class="media-object__text">
+                              <span>Comments</span>
+                                &ensp;<span class="article-reading-time">(&hairsp;3
+                                  min&hairsp;)</span>
+                            </span>
+                          </div>
+                        </a>
+                      </details>
+                    </article>
+                    <article>
+                      <details
+                        class="article-expander"
+                        data-action="toggle-native-accordion"
+                        data-accordion-key="https://bbenchoff.com/pages/Salesforce.html"
+                        open
+                      >
+                        <summary class="article-expander__title">Salesforce: Turning a Freescale Dev Board into a Macintosh</summary>
+                        <a class="article-summary-link article-summary-box-outer" href="https://bbenchoff.com/pages/Salesforce.html">
+                          <div class="article-summary-box-inner media-object">
+                              <img src="https://bbenchoff.com/images/Sosumi/SalesforceSocial.jpg" loading="lazy" class="media-object__media article-image" />
+                            <span class="media-object__text">
+                              <span>Comments</span>
+                                &ensp;<span class="article-reading-time">(&hairsp;17
+                                  min&hairsp;)</span>
+                            </span>
+                          </div>
+                        </a>
+                      </details>
+                    </article>
+                    <article>
+                      <details
+                        class="article-expander"
+                        data-action="toggle-native-accordion"
+                        data-accordion-key="https://torrentfreak.com/nvidia-seeded-pirated-books-and-shared-them-with-adobe-authors-allege/"
+                        open
+                      >
+                        <summary class="article-expander__title">Nvidia Seeded Pirated Books and Shared Them with Adobe, Authors Allege</summary>
+                        <a class="article-summary-link article-summary-box-outer" href="https://torrentfreak.com/nvidia-seeded-pirated-books-and-shared-them-with-adobe-authors-allege/">
+                          <div class="article-summary-box-inner media-object">
+                            <span class="media-object__text">
+                              <span>Comments</span>
+                                &ensp;<span class="article-reading-time">(&hairsp;6
+                                  min&hairsp;)</span>
+                            </span>
+                          </div>
+                        </a>
+                      </details>
+                    </article>
+                    <article>
+                      <details
+                        class="article-expander"
+                        data-action="toggle-native-accordion"
+                        data-accordion-key="https://github.com/sctplab/usrsctp"
+                        open
+                      >
+                        <summary class="article-expander__title">A portable SCTP userland stack</summary>
+                        <a class="article-summary-link article-summary-box-outer" href="https://github.com/sctplab/usrsctp">
+                          <div class="article-summary-box-inner media-object">
+                              <img src="https://opengraph.githubassets.com/b97832b45853c5fb0c285bf7c4807e903017e7b2cf72b3b5e8ba3c3f90f3d50d/sctplab/usrsctp" loading="lazy" class="media-object__media article-image" />
+                            <span class="media-object__text">
+                              <span>Comments</span>
+                                &ensp;<span class="article-reading-time">(&hairsp;2
+                                  min&hairsp;)</span>
+                            </span>
+                          </div>
+                        </a>
+                      </details>
+                    </article>
+                    <article>
+                      <details
+                        class="article-expander"
+                        data-action="toggle-native-accordion"
+                        data-accordion-key="https://riccardobusetti.me/posts/why-i-like-working-on-hard-problems"
+                        open
+                      >
+                        <summary class="article-expander__title">I Like Working on Hard Problems</summary>
+                        <a class="article-summary-link article-summary-box-outer" href="https://riccardobusetti.me/posts/why-i-like-working-on-hard-problems">
+                          <div class="article-summary-box-inner media-object">
+                              <img src="https://riccardobusetti.me/posts/why-i-like-working-on-hard-problems/social-card.jpg" loading="lazy" class="media-object__media article-image" />
+                            <span class="media-object__text">
+                              <span>Comments</span>
+                                &ensp;<span class="article-reading-time">(&hairsp;7
+                                  min&hairsp;)</span>
+                            </span>
+                          </div>
+                        </a>
+                      </details>
+                    </article>
+                    <article>
+                      <details
+                        class="article-expander"
+                        data-action="toggle-native-accordion"
+                        data-accordion-key="https://shkspr.mobi/blog/2026/11/your-family-should-have-a-shared-two-factor-authentication-code/"
+                        open
+                      >
+                        <summary class="article-expander__title">Your family should have a shared two-factor authentication code</summary>
+                        <a class="article-summary-link article-summary-box-outer" href="https://shkspr.mobi/blog/2026/11/your-family-should-have-a-shared-two-factor-authentication-code/">
+                          <div class="article-summary-box-inner media-object">
+                            <span class="media-object__text">
+                              <span>Comments</span>
+                            </span>
+                          </div>
+                        </a>
+                      </details>
+                    </article>
+                    <article>
+                      <details
+                        class="article-expander"
+                        data-action="toggle-native-accordion"
+                        data-accordion-key="https://github.com/abedegno/borland-reborn"
+                        open
+                      >
+                        <summary class="article-expander__title">Borland&#x27;s DOS compilers, rebuilt from their own binaries</summary>
+                        <a class="article-summary-link article-summary-box-outer" href="https://github.com/abedegno/borland-reborn">
+                          <div class="article-summary-box-inner media-object">
+                              <img src="https://repository-images.githubusercontent.com/1455056972/637cd5ed-6659-42e1-8ed0-948c02cf0956" loading="lazy" class="media-object__media article-image" />
+                            <span class="media-object__text">
+                              <span>Comments</span>
+                                &ensp;<span class="article-reading-time">(&hairsp;6
+                                  min&hairsp;)</span>
+                            </span>
+                          </div>
+                        </a>
+                      </details>
+                    </article>
+                    <article>
+                      <details
+                        class="article-expander"
+                        data-action="toggle-native-accordion"
+                        data-accordion-key="https://github.com/google-antigravity/antigravity-cli/issues/1890"
+                        open
+                      >
+                        <summary class="article-expander__title">Google Antigravity ACP using &quot;custom-agent&quot; consumes 4x quota per token</summary>
+                        <a class="article-summary-link article-summary-box-outer" href="https://github.com/google-antigravity/antigravity-cli/issues/1890">
+                          <div class="article-summary-box-inner media-object">
+                              <img src="https://opengraph.githubassets.com/951a9f4296329e6ca61f66f35756075e30d32e3da07fb2bccee569728fdd6a61/google-antigravity/antigravity-cli/issues/1890" loading="lazy" class="media-object__media article-image" />
+                            <span class="media-object__text">
+                              <span>Comments</span>
+                                &ensp;<span class="article-reading-time">(&hairsp;32
+                                  min&hairsp;)</span>
+                            </span>
+                          </div>
+                        </a>
+                      </details>
+                    </article>
                     <article>
                       <details
                         class="article-expander"
@@ -928,6 +1613,54 @@ Each step is solvable. CLI-Anything can call the browser. An Agent can fill the 
                               <span>Comments</span>
                                 &ensp;<span class="article-reading-time">(&hairsp;6
                                   min&hairsp;)</span>
+                            </span>
+                          </div>
+                        </a>
+                      </details>
+                    </article>
+                </section>
+              </section>
+            </li>
+            <li class="card__section">
+              <section class="js-toggle-accordions-scope">
+                <h3 class="source-heading">
+                  <button
+                    class="source-heading__name"
+                    data-action="toggle-accordions"
+                    title="Click to toggle the source, Ctrl + click to toggle all."
+                  >CoinDesk: Bitcoin, Ethereum, Crypto News and Price Data</button>
+                  <a class="source-heading__link" href="https://www.coindesk.com/">Open</a>
+                </h3>
+                <section class="articles-per-source">
+                    <article>
+                      <details
+                        class="article-expander"
+                        data-action="toggle-native-accordion"
+                        data-accordion-key="81e68752-5508-4426-aca7-16503eff490f"
+                        open
+                      >
+                        <summary class="article-expander__title">Top cryptographers form review group as rumors swirl over AI breakthroughs in encryption</summary>
+                        <a class="article-summary-link article-summary-box-outer" href="https://www.coindesk.com/tech/2026/11/29/top-cryptographers-form-review-group-as-rumors-swirl-over-ai-breakthroughs-in-encryption">
+                          <div class="article-summary-box-inner media-object">
+                            <span class="media-object__text">
+                              <span>The 21-member group includes researchers from Stanford, MIT and Johns Hopkins. Coinbase says it has found no evidence of an immediate threat to crypto security.</span>
+                            </span>
+                          </div>
+                        </a>
+                      </details>
+                    </article>
+                    <article>
+                      <details
+                        class="article-expander"
+                        data-action="toggle-native-accordion"
+                        data-accordion-key="21c73a15-3247-486b-86b5-c73ba86fd3c8"
+                        open
+                      >
+                        <summary class="article-expander__title">Binance founder CZ blasts ‘outrageously false’ Netflix FTX show ‘The Altruists’</summary>
+                        <a class="article-summary-link article-summary-box-outer" href="https://www.coindesk.com/business/2026/11/29/former-binance-boss-cz-blasts-outrageously-false-netflix-ftx-show-the-altruists">
+                          <div class="article-summary-box-inner media-object">
+                            <span class="media-object__text">
+                              <span>In an interview during Binance Blockchain Week in Bangkok, former Binance CEO Changpeng Zhao said he was shocked by clips of the Netflix show running on X.</span>
                             </span>
                           </div>
                         </a>
@@ -1395,6 +2128,46 @@ The post MySiren Emergency Alert System Goes Off Across Malaysia For First Natio
                             <span class="media-object__text">
                               <span>Comments</span>
                                 &ensp;<span class="article-reading-time">(&hairsp;15
+                                  min&hairsp;)</span>
+                            </span>
+                          </div>
+                        </a>
+                      </details>
+                    </article>
+                    <article>
+                      <details
+                        class="article-expander"
+                        data-action="toggle-native-accordion"
+                        data-accordion-key="https://tldraw.dev/blog/a-review-of-design-tool-hover-areas"
+                        open
+                      >
+                        <summary class="article-expander__title">An exhaustive review of design tool hover areas</summary>
+                        <a class="article-summary-link article-summary-box-outer" href="https://tldraw.dev/blog/a-review-of-design-tool-hover-areas">
+                          <div class="article-summary-box-inner media-object">
+                              <img src="https://cdn.sanity.io/images/ij3ytvrl/production/a375128226d836e98c9595e1c1f1e3b9f5c27c97-1200x630.png?w&#x3D;1200&amp;fit&#x3D;max" loading="lazy" class="media-object__media article-image" />
+                            <span class="media-object__text">
+                              <span>Comments</span>
+                                &ensp;<span class="article-reading-time">(&hairsp;19
+                                  min&hairsp;)</span>
+                            </span>
+                          </div>
+                        </a>
+                      </details>
+                    </article>
+                    <article>
+                      <details
+                        class="article-expander"
+                        data-action="toggle-native-accordion"
+                        data-accordion-key="https://eclecticlight.co/2026/11/28/disk-utility-needs-loving-care-and-attention/"
+                        open
+                      >
+                        <summary class="article-expander__title">Disk Utility needs loving care and attention</summary>
+                        <a class="article-summary-link article-summary-box-outer" href="https://eclecticlight.co/2026/11/28/disk-utility-needs-loving-care-and-attention/">
+                          <div class="article-summary-box-inner media-object">
+                              <img src="https://eclecticlight.co/wp-content/uploads/2017/10/diskutilsierra01.png" loading="lazy" class="media-object__media article-image" />
+                            <span class="media-object__text">
+                              <span>Comments</span>
+                                &ensp;<span class="article-reading-time">(&hairsp;22
                                   min&hairsp;)</span>
                             </span>
                           </div>
@@ -3380,6 +4153,26 @@ The post OPPO Watch 5 Launching In Malaysia Soon; Blind Pre-Orders Now Open appe
                       <details
                         class="article-expander"
                         data-action="toggle-native-accordion"
+                        data-accordion-key="https://lisyarus.github.io/blog/posts/revisiting-importance-sampling.html"
+                        open
+                      >
+                        <summary class="article-expander__title">Revisiting Importance Sampling</summary>
+                        <a class="article-summary-link article-summary-box-outer" href="https://lisyarus.github.io/blog/posts/revisiting-importance-sampling.html">
+                          <div class="article-summary-box-inner media-object">
+                              <img src="/blog/media/revisiting-importance-sampling/cover.png" loading="lazy" class="media-object__media article-image" />
+                            <span class="media-object__text">
+                              <span>Comments</span>
+                                &ensp;<span class="article-reading-time">(&hairsp;8
+                                  min&hairsp;)</span>
+                            </span>
+                          </div>
+                        </a>
+                      </details>
+                    </article>
+                    <article>
+                      <details
+                        class="article-expander"
+                        data-action="toggle-native-accordion"
                         data-accordion-key="https://bouncemarket.minhanhday.com/"
                         open
                       >
@@ -3427,6 +4220,26 @@ The post OPPO Watch 5 Launching In Malaysia Soon; Blind Pre-Orders Now Open appe
                             <span class="media-object__text">
                               <span>Comments</span>
                                 &ensp;<span class="article-reading-time">(&hairsp;38
+                                  min&hairsp;)</span>
+                            </span>
+                          </div>
+                        </a>
+                      </details>
+                    </article>
+                    <article>
+                      <details
+                        class="article-expander"
+                        data-action="toggle-native-accordion"
+                        data-accordion-key="https://github.com/BobClawblaw/torqwave"
+                        open
+                      >
+                        <summary class="article-expander__title">Torqwave – Open-source C++20/JUCE spectral audio editor and DAW (AGPL-3.0)</summary>
+                        <a class="article-summary-link article-summary-box-outer" href="https://github.com/BobClawblaw/torqwave">
+                          <div class="article-summary-box-inner media-object">
+                              <img src="https://opengraph.githubassets.com/c8b39ebfca62ae50dc2c35c0ca2cd0d019b04d30023e8e0af370cb07921e94b6/BobClawblaw/torqwave" loading="lazy" class="media-object__media article-image" />
+                            <span class="media-object__text">
+                              <span>Comments</span>
+                                &ensp;<span class="article-reading-time">(&hairsp;69
                                   min&hairsp;)</span>
                             </span>
                           </div>
@@ -3531,6 +4344,26 @@ The post OPPO Watch 5 Launching In Malaysia Soon; Blind Pre-Orders Now Open appe
                       <details
                         class="article-expander"
                         data-action="toggle-native-accordion"
+                        data-accordion-key="https://marmot.gaurav.zip/"
+                        open
+                      >
+                        <summary class="article-expander__title">Marmot, an Alternative Go Compiler</summary>
+                        <a class="article-summary-link article-summary-box-outer" href="https://marmot.gaurav.zip/">
+                          <div class="article-summary-box-inner media-object">
+                              <img src="https://marmot.gaurav.zip/og.png" loading="lazy" class="media-object__media article-image" />
+                            <span class="media-object__text">
+                              <span>Comments</span>
+                                &ensp;<span class="article-reading-time">(&hairsp;9
+                                  min&hairsp;)</span>
+                            </span>
+                          </div>
+                        </a>
+                      </details>
+                    </article>
+                    <article>
+                      <details
+                        class="article-expander"
+                        data-action="toggle-native-accordion"
                         data-accordion-key="https://eprint.iacr.org/2026/3020.pdf"
                         open
                       >
@@ -3578,6 +4411,25 @@ The post OPPO Watch 5 Launching In Malaysia Soon; Blind Pre-Orders Now Open appe
                             <span class="media-object__text">
                               <span>Comments</span>
                                 &ensp;<span class="article-reading-time">(&hairsp;15
+                                  min&hairsp;)</span>
+                            </span>
+                          </div>
+                        </a>
+                      </details>
+                    </article>
+                    <article>
+                      <details
+                        class="article-expander"
+                        data-action="toggle-native-accordion"
+                        data-accordion-key="https://healeycodes.com/the-math-behind-counter-strike-surfing"
+                        open
+                      >
+                        <summary class="article-expander__title">The Math Behind Counter-Strike Surfing</summary>
+                        <a class="article-summary-link article-summary-box-outer" href="https://healeycodes.com/the-math-behind-counter-strike-surfing">
+                          <div class="article-summary-box-inner media-object">
+                            <span class="media-object__text">
+                              <span>Comments</span>
+                                &ensp;<span class="article-reading-time">(&hairsp;44
                                   min&hairsp;)</span>
                             </span>
                           </div>
@@ -6201,6 +7053,26 @@ The post MCMC Exploring Multi-Layered Age Verification For Social Media Users Un
                             <span class="media-object__text">
                               <span>Comments</span>
                                 &ensp;<span class="article-reading-time">(&hairsp;2
+                                  min&hairsp;)</span>
+                            </span>
+                          </div>
+                        </a>
+                      </details>
+                    </article>
+                    <article>
+                      <details
+                        class="article-expander"
+                        data-action="toggle-native-accordion"
+                        data-accordion-key="https://news.ncsu.edu/2026/11/why-single-event-burnout-happens/"
+                        open
+                      >
+                        <summary class="article-expander__title">Study explains why radiation-triggered failures occur in electronics</summary>
+                        <a class="article-summary-link article-summary-box-outer" href="https://news.ncsu.edu/2026/11/why-single-event-burnout-happens/">
+                          <div class="article-summary-box-inner media-object">
+                              <img src="https://news.ncsu.edu/wp-content/uploads/2026/11/Collazo-SEB-HEADER-1500.jpg" loading="lazy" class="media-object__media article-image" />
+                            <span class="media-object__text">
+                              <span>Comments</span>
+                                &ensp;<span class="article-reading-time">(&hairsp;15
                                   min&hairsp;)</span>
                             </span>
                           </div>
@@ -37957,240 +38829,6 @@ The post Comms Ministry Studying WhatsApp Account Verification Requirement To Cu
                         </a>
                       </details>
                     </article>
-                    <article>
-                      <details
-                        class="article-expander"
-                        data-action="toggle-native-accordion"
-                        data-accordion-key="https://nick-black.com/dankwiki/index.php?title&#x3D;Book_list_for_streetfighting_computer_scientists"
-                        open
-                      >
-                        <summary class="article-expander__title">Book list for streetfighting computer scientists</summary>
-                        <a class="article-summary-link article-summary-box-outer" href="https://nick-black.com/dankwiki/index.php?title&#x3D;Book_list_for_streetfighting_computer_scientists">
-                          <div class="article-summary-box-inner media-object">
-                              <img src="https://nick-black.com/dankwiki/resources/assets/orca.jpg" loading="lazy" class="media-object__media article-image" />
-                            <span class="media-object__text">
-                              <span>Comments</span>
-                                &ensp;<span class="article-reading-time">(&hairsp;3
-                                  min&hairsp;)</span>
-                            </span>
-                          </div>
-                        </a>
-                      </details>
-                    </article>
-                    <article>
-                      <details
-                        class="article-expander"
-                        data-action="toggle-native-accordion"
-                        data-accordion-key="https://netbsd.org/~nia/disk-encrypt/"
-                        open
-                      >
-                        <summary class="article-expander__title">Disk encryption on NetBSD – achieving secrecy</summary>
-                        <a class="article-summary-link article-summary-box-outer" href="https://netbsd.org/~nia/disk-encrypt/">
-                          <div class="article-summary-box-inner media-object">
-                            <span class="media-object__text">
-                              <span>Comments</span>
-                                &ensp;<span class="article-reading-time">(&hairsp;14
-                                  min&hairsp;)</span>
-                            </span>
-                          </div>
-                        </a>
-                      </details>
-                    </article>
-                    <article>
-                      <details
-                        class="article-expander"
-                        data-action="toggle-native-accordion"
-                        data-accordion-key="https://runkiri.com/"
-                        open
-                      >
-                        <summary class="article-expander__title">Kiri – The Modern Container Runtime</summary>
-                        <a class="article-summary-link article-summary-box-outer" href="https://runkiri.com/">
-                          <div class="article-summary-box-inner media-object">
-                              <img src="https://runkiri.com/assets/og-image.png?v&#x3D;2" loading="lazy" class="media-object__media article-image" />
-                            <span class="media-object__text">
-                              <span>Comments</span>
-                                &ensp;<span class="article-reading-time">(&hairsp;6
-                                  min&hairsp;)</span>
-                            </span>
-                          </div>
-                        </a>
-                      </details>
-                    </article>
-                    <article>
-                      <details
-                        class="article-expander"
-                        data-action="toggle-native-accordion"
-                        data-accordion-key="https://github.com/matheuzgomes/gawain"
-                        open
-                      >
-                        <summary class="article-expander__title">Show HN: Gawain – Require type hints on all Python variables</summary>
-                        <a class="article-summary-link article-summary-box-outer" href="https://github.com/matheuzgomes/gawain">
-                          <div class="article-summary-box-inner media-object">
-                              <img src="https://opengraph.githubassets.com/8974880969a20c1339e15464bca8359db264443c672b7b6dd5aa454fa1fd7cbd/matheuzgomes/gawain" loading="lazy" class="media-object__media article-image" />
-                            <span class="media-object__text">
-                              <span>Comments</span>
-                                &ensp;<span class="article-reading-time">(&hairsp;13
-                                  min&hairsp;)</span>
-                            </span>
-                          </div>
-                        </a>
-                      </details>
-                    </article>
-                    <article>
-                      <details
-                        class="article-expander"
-                        data-action="toggle-native-accordion"
-                        data-accordion-key="https://github.com/Tthanh2k6/turbo-browser-mcp"
-                        open
-                      >
-                        <summary class="article-expander__title">Show HN: Turbo-Browser-MCP – Batch forms, DOM deltas and submit guards for MCP</summary>
-                        <a class="article-summary-link article-summary-box-outer" href="https://github.com/Tthanh2k6/turbo-browser-mcp">
-                          <div class="article-summary-box-inner media-object">
-                              <img src="https://opengraph.githubassets.com/b1b924272fa2a823789b23113407d4a05449c0903388cbb0a9f0ed8a3cf02746/Tthanh2k6/turbo-browser-mcp" loading="lazy" class="media-object__media article-image" />
-                            <span class="media-object__text">
-                              <span>Comments</span>
-                                &ensp;<span class="article-reading-time">(&hairsp;35
-                                  min&hairsp;)</span>
-                            </span>
-                          </div>
-                        </a>
-                      </details>
-                    </article>
-                    <article>
-                      <details
-                        class="article-expander"
-                        data-action="toggle-native-accordion"
-                        data-accordion-key="https://aarol.dev/posts/zig-allocator/"
-                        open
-                      >
-                        <summary class="article-expander__title">It&#x27;s all about the allocator</summary>
-                        <a class="article-summary-link article-summary-box-outer" href="https://aarol.dev/posts/zig-allocator/">
-                          <div class="article-summary-box-inner media-object">
-                              <img src="https://aarol.dev/posts/zig-allocator/og.png" loading="lazy" class="media-object__media article-image" />
-                            <span class="media-object__text">
-                              <span>Comments</span>
-                                &ensp;<span class="article-reading-time">(&hairsp;6
-                                  min&hairsp;)</span>
-                            </span>
-                          </div>
-                        </a>
-                      </details>
-                    </article>
-                    <article>
-                      <details
-                        class="article-expander"
-                        data-action="toggle-native-accordion"
-                        data-accordion-key="https://blog.cmpxchg8b.com/2012/09/fun-with-constrained-programming.html"
-                        open
-                      >
-                        <summary class="article-expander__title">Fun with Constrained Programming</summary>
-                        <a class="article-summary-link article-summary-box-outer" href="https://blog.cmpxchg8b.com/2012/09/fun-with-constrained-programming.html">
-                          <div class="article-summary-box-inner media-object">
-                            <span class="media-object__text">
-                              <span>Comments</span>
-                            </span>
-                          </div>
-                        </a>
-                      </details>
-                    </article>
-                    <article>
-                      <details
-                        class="article-expander"
-                        data-action="toggle-native-accordion"
-                        data-accordion-key="https://jordi.inversethought.com/blog/25-of-my-favourite-modern-nes-games/"
-                        open
-                      >
-                        <summary class="article-expander__title">My favourite modern NES games</summary>
-                        <a class="article-summary-link article-summary-box-outer" href="https://jordi.inversethought.com/blog/25-of-my-favourite-modern-nes-games/">
-                          <div class="article-summary-box-inner media-object">
-                            <span class="media-object__text">
-                              <span>Comments</span>
-                                &ensp;<span class="article-reading-time">(&hairsp;58
-                                  min&hairsp;)</span>
-                            </span>
-                          </div>
-                        </a>
-                      </details>
-                    </article>
-                    <article>
-                      <details
-                        class="article-expander"
-                        data-action="toggle-native-accordion"
-                        data-accordion-key="https://www.eff.org/deeplinks/2026/11/were-asking-appeals-court-require-warrant-alpr-searches"
-                        open
-                      >
-                        <summary class="article-expander__title">We&#x27;re Asking an Appeals Court to Require a Warrant for ALPR Searches</summary>
-                        <a class="article-summary-link article-summary-box-outer" href="https://www.eff.org/deeplinks/2026/11/were-asking-appeals-court-require-warrant-alpr-searches">
-                          <div class="article-summary-box-inner media-object">
-                              <img src="https://www.eff.org/files/banner_library/siren_v._san_jose.png" loading="lazy" class="media-object__media article-image" />
-                            <span class="media-object__text">
-                              <span>Comments</span>
-                                &ensp;<span class="article-reading-time">(&hairsp;5
-                                  min&hairsp;)</span>
-                            </span>
-                          </div>
-                        </a>
-                      </details>
-                    </article>
-                    <article>
-                      <details
-                        class="article-expander"
-                        data-action="toggle-native-accordion"
-                        data-accordion-key="https://litnews.ai/articles/garciaguirre-samsung-sk-hynix-micron-dram-conspiracy-suit-survives-dismissal"
-                        open
-                      >
-                        <summary class="article-expander__title">Court denies motion to dismiss DRAM price fixing case</summary>
-                        <a class="article-summary-link article-summary-box-outer" href="https://litnews.ai/articles/garciaguirre-samsung-sk-hynix-micron-dram-conspiracy-suit-survives-dismissal">
-                          <div class="article-summary-box-inner media-object">
-                              <img src="https://litnews.ai/og/default.png" loading="lazy" class="media-object__media article-image" />
-                            <span class="media-object__text">
-                              <span>Comments</span>
-                                &ensp;<span class="article-reading-time">(&hairsp;9
-                                  min&hairsp;)</span>
-                            </span>
-                          </div>
-                        </a>
-                      </details>
-                    </article>
-                    <article>
-                      <details
-                        class="article-expander"
-                        data-action="toggle-native-accordion"
-                        data-accordion-key="https://github.com/Robert-Cunningham/nozzle"
-                        open
-                      >
-                        <summary class="article-expander__title">Nozzle: A streaming library that emits when possible and buffers where necessary</summary>
-                        <a class="article-summary-link article-summary-box-outer" href="https://github.com/Robert-Cunningham/nozzle">
-                          <div class="article-summary-box-inner media-object">
-                              <img src="https://opengraph.githubassets.com/e9ea43d55ac349f38f2425d9d71c3f2a10cd5eb65c1d466972137b15bcaea60d/Robert-Cunningham/nozzle" loading="lazy" class="media-object__media article-image" />
-                            <span class="media-object__text">
-                              <span>Comments</span>
-                                &ensp;<span class="article-reading-time">(&hairsp;86
-                                  min&hairsp;)</span>
-                            </span>
-                          </div>
-                        </a>
-                      </details>
-                    </article>
-                    <article>
-                      <details
-                        class="article-expander"
-                        data-action="toggle-native-accordion"
-                        data-accordion-key="https://bobbiec.github.io/jamaican-font.html"
-                        open
-                      >
-                        <summary class="article-expander__title">Show HN: A custom font based on the Jamaican flag alphabet</summary>
-                        <a class="article-summary-link article-summary-box-outer" href="https://bobbiec.github.io/jamaican-font.html">
-                          <div class="article-summary-box-inner media-object">
-                            <span class="media-object__text">
-                              <span>Comments</span>
-                                &ensp;<span class="article-reading-time">(&hairsp;1
-                                  min&hairsp;)</span>
-                            </span>
-                          </div>
-                        </a>
-                      </details>
-                    </article>
                 </section>
               </section>
             </li>
@@ -39278,329 +39916,6 @@ The Component System ensures the design’s consistency pulls through the entire
                         </a>
                       </details>
                     </article>
-                    <article>
-                      <details
-                        class="article-expander"
-                        data-action="toggle-native-accordion"
-                        data-accordion-key="https://dev.to/anoymask/facestealer-fake-video-conferences-and-recorded-footage-used-to-induce-self-infection-and-steal-k6j"
-                        open
-                      >
-                        <summary class="article-expander__title">FaceStealer: Fake Video Conferences and Recorded Footage Used to Induce Self-Infection and Steal Cryptocurrency and Developer Accounts</summary>
-                        <a class="article-summary-link article-summary-box-outer" href="https://dev.to/anoymask/facestealer-fake-video-conferences-and-recorded-footage-used-to-induce-self-infection-and-steal-k6j">
-                          <div class="article-summary-box-inner media-object">
-                              <img src="https://media2.dev.to/dynamic/image/width&#x3D;1200,height&#x3D;627,fit&#x3D;cover,gravity&#x3D;auto,format&#x3D;auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fz2zln374y9qcl7by1jd1.png" loading="lazy" class="media-object__media article-image" />
-                            <span class="media-object__text">
-                              <span>1. Basic Information
-
-
-
-Article Name: North Korean Hackers Use Secretly Recorded Webcam Library of 900+ Tech Workers in $400M “FaceStealer” Crypto Theft Scheme
-
-Published By: FBI
-Publication Date: 2026-11-12
-Source: FBI FLASH AC-111226-MS
-
-Related Sources: FBI Special Page, US Department of Justice, Arctic Wolf, BleepingComputer
-
-Related Malware: Cookie harvesters, keyloggers, screen capture tools, and backdoors used in the FaceStealer campaign (specific names not identified in public disclosures)
-Related Threat Actors: State-sponsored actors from North Korea (also tracked as Sapphire Sleet, UNC1069, Dangerous Password, CryptoCore, APT38, BlueNoroff, and Stardust Chollima)
-Related CVEs: None specified
-Related Products: Zoom, Microsoft Teams, Telegram, LinkedIn, Slack, Discord, cryptocurren…</span>
-                                &ensp;<span class="article-reading-time">(&hairsp;11
-                                  min&hairsp;)</span>
-                            </span>
-                          </div>
-                        </a>
-                      </details>
-                    </article>
-                    <article>
-                      <details
-                        class="article-expander"
-                        data-action="toggle-native-accordion"
-                        data-accordion-key="https://dev.to/playconsolestore1/play-console-account-complete-guide-for-developers-49jb"
-                        open
-                      >
-                        <summary class="article-expander__title">Play Console Account: Complete Guide for Developers</summary>
-                        <a class="article-summary-link article-summary-box-outer" href="https://dev.to/playconsolestore1/play-console-account-complete-guide-for-developers-49jb">
-                          <div class="article-summary-box-inner media-object">
-                              <img src="https://media2.dev.to/dynamic/image/width&#x3D;1200,height&#x3D;627,fit&#x3D;cover,gravity&#x3D;auto,format&#x3D;auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fjpjtlvnafj0j7r5v7sc1.png" loading="lazy" class="media-object__media article-image" />
-                            <span class="media-object__text">
-                              <span>Open your Play Console account and you&#x27;re staring at one of the densest dashboards in software: dozens of menu items across seven sections, each controlling a different part of your app&#x27;s life. Most developers learn only the three screens they need for launch day — upload, listing, release — and discover the rest during a crisis: a policy warning they can&#x27;t find, a payout that never arrived, a crash spike with no alert configured.
-This guide is the full tour. We&#x27;ll walk through every major section of the Play Console account dashboard at play.google.com/console, explain what each screen actually does, and flag the settings most developers overlook until they need them. For account setup itself, the Help Center&#x27;s registration guidance covers the $25 fee, identity verification, and choosing …</span>
-                                &ensp;<span class="article-reading-time">(&hairsp;10
-                                  min&hairsp;)</span>
-                            </span>
-                          </div>
-                        </a>
-                      </details>
-                    </article>
-                    <article>
-                      <details
-                        class="article-expander"
-                        data-action="toggle-native-accordion"
-                        data-accordion-key="https://dev.to/debashish_ghosal/how-did-microsoft-outage-affect-you-were-you-tempted-or-forced-to-use-some-other-app-is-your-28jh"
-                        open
-                      >
-                        <summary class="article-expander__title">How did Microsoft outage affect you? Were you tempted or forced to use some other app? Is your organization showing any backup plans for when this happens again?</summary>
-                        <a class="article-summary-link article-summary-box-outer" href="https://dev.to/debashish_ghosal/how-did-microsoft-outage-affect-you-were-you-tempted-or-forced-to-use-some-other-app-is-your-28jh">
-                          <div class="article-summary-box-inner media-object">
-                              <img src="https://media2.dev.to/dynamic/image/width&#x3D;1200,height&#x3D;627,fit&#x3D;cover,gravity&#x3D;auto,format&#x3D;auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fnzdd77i96l4ha24ye71a.png" loading="lazy" class="media-object__media article-image" />
-                            <span class="media-object__text">
-                              <span>Why a Microsoft Outage Still Freezes the Whole Economy
-
-
-  
-Debashish Ghosal
-                    
-                  
-
-                
-Nov 13
-        
-#discuss
-            #ai
-            #productivity
-            #bigtech
-        
-16 reactions
-            
-Add Comment
-            
-        
-        
-          
-            1 min read</span>
-                                &ensp;<span class="article-reading-time">(&hairsp;5
-                                  min&hairsp;)</span>
-                            </span>
-                          </div>
-                        </a>
-                      </details>
-                    </article>
-                    <article>
-                      <details
-                        class="article-expander"
-                        data-action="toggle-native-accordion"
-                        data-accordion-key="https://dev.to/stackscale/summarize-emails-with-claude-ai-and-save-to-notion-no-code-2pod"
-                        open
-                      >
-                        <summary class="article-expander__title">Summarize Emails with Claude AI and Save to Notion (No Code)</summary>
-                        <a class="article-summary-link article-summary-box-outer" href="https://dev.to/stackscale/summarize-emails-with-claude-ai-and-save-to-notion-no-code-2pod">
-                          <div class="article-summary-box-inner media-object">
-                              <img src="https://media2.dev.to/dynamic/image/width&#x3D;1200,height&#x3D;627,fit&#x3D;cover,gravity&#x3D;auto,format&#x3D;auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2F3gyjd6jfja3czwx3666x.png" loading="lazy" class="media-object__media article-image" />
-                            <span class="media-object__text">
-                              <span>You do not have an email problem — you have a re-reading problem. Learn how to summarize emails with claude ai so every client email turns itself into a three-line summary in Notion, with the action and the deadline already pulled out.
-  
-  
-
-
-
-  
-  
-  The problem
-
-
-A client sends a long email: a brief buried in paragraph four, a deadline tucked in the signature, a question you miss. You re-read it three times and still miss the ask, while the client waits.
-Gmail catches the email, Make sends it to Claude, Claude writes a three-line summary with the action and the deadline, and Make saves it to Notion. Open Notion each morning and every email is already read for you — no code, no re-reading.
-You need a Make account, a Claude API key, a Gmail inbox, and a free Notion account, plus two dummy…</span>
-                                &ensp;<span class="article-reading-time">(&hairsp;6
-                                  min&hairsp;)</span>
-                            </span>
-                          </div>
-                        </a>
-                      </details>
-                    </article>
-                    <article>
-                      <details
-                        class="article-expander"
-                        data-action="toggle-native-accordion"
-                        data-accordion-key="https://dev.to/atsdatalabs/10-snowflake-interview-questions-for-data-engineers-2027-with-answers-12h0"
-                        open
-                      >
-                        <summary class="article-expander__title">10 Snowflake Interview Questions for Data Engineers (2027), with Answers</summary>
-                        <a class="article-summary-link article-summary-box-outer" href="https://dev.to/atsdatalabs/10-snowflake-interview-questions-for-data-engineers-2027-with-answers-12h0">
-                          <div class="article-summary-box-inner media-object">
-                              <img src="https://media2.dev.to/dynamic/image/width&#x3D;1200,height&#x3D;627,fit&#x3D;cover,gravity&#x3D;auto,format&#x3D;auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fn6pz5gnz009pjy81a4ay.png" loading="lazy" class="media-object__media article-image" />
-                            <span class="media-object__text">
-                              <span>Snowflake questions test whether you understand what you pay for and why a query is fast or slow: storage versus compute, how pruning works, and which features keep pipelines cheap and correct. Here are 10 questions that come up in data-engineer interviews, each with a model answer. Product details were checked against Snowflake&#x27;s documentation as of November 2026.
-Level: Easy. What the interviewer is testing: whether you understand the core design, not just the marketing line.
-Three layers that scale independently. Storage: all table data in compressed, columnar micro-partitions in cloud object storage, managed by Snowflake. Compute: virtual warehouses, clusters of compute that run queries; many can read the same data at once without contention. Cloud services: the control layer for authe…</span>
-                                &ensp;<span class="article-reading-time">(&hairsp;9
-                                  min&hairsp;)</span>
-                            </span>
-                          </div>
-                        </a>
-                      </details>
-                    </article>
-                    <article>
-                      <details
-                        class="article-expander"
-                        data-action="toggle-native-accordion"
-                        data-accordion-key="https://dev.to/easyfreegames/a-13000-page-static-games-site-with-no-framework-and-the-robotstxt-rule-that-hid-our-css-from-50ic"
-                        open
-                      >
-                        <summary class="article-expander__title">A 13,000-page static games site with no framework, and the robots.txt rule that hid our CSS from Google</summary>
-                        <a class="article-summary-link article-summary-box-outer" href="https://dev.to/easyfreegames/a-13000-page-static-games-site-with-no-framework-and-the-robotstxt-rule-that-hid-our-css-from-50ic">
-                          <div class="article-summary-box-inner media-object">
-                              <img src="https://media2.dev.to/dynamic/image/width&#x3D;1200,height&#x3D;627,fit&#x3D;cover,gravity&#x3D;auto,format&#x3D;auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2F4wirycapvb3qib1w8h36.png" loading="lazy" class="media-object__media article-image" />
-                            <span class="media-object__text">
-                              <span>This post was drafted by AI. The code, numbers and site are real.
-Easy Free Games is a browser games site with 3,800 HTML5 games in 9 languages. It has no framework, no database and no server code. One Python script writes plain HTML files, and Cloudflare Pages serves them.
-Here&#x27;s what that setup looks like, and the parts that were harder than expected.
-About 13,000 HTML pages from one build
-9 languages: English at the root, the others in subfolders like /fr/ and /ar/
-
-About 2,800 lines of Python in build.py
-
-One CSS file and one JS file for the whole site
-A games portal is almost all read-only pages. Nothing changes between requests, so there&#x27;s no reason to render anything at request time. Static files are cheap to host, fast from a CDN, and easy for search engines to crawl.
-The build rea…</span>
-                                &ensp;<span class="article-reading-time">(&hairsp;7
-                                  min&hairsp;)</span>
-                            </span>
-                          </div>
-                        </a>
-                      </details>
-                    </article>
-                    <article>
-                      <details
-                        class="article-expander"
-                        data-action="toggle-native-accordion"
-                        data-accordion-key="https://dev.to/mariosfong/what-actually-happens-to-your-backups-during-a-ransomware-run-13ig"
-                        open
-                      >
-                        <summary class="article-expander__title">What actually happens to your backups during a ransomware run</summary>
-                        <a class="article-summary-link article-summary-box-outer" href="https://dev.to/mariosfong/what-actually-happens-to-your-backups-during-a-ransomware-run-13ig">
-                          <div class="article-summary-box-inner media-object">
-                              <img src="https://media2.dev.to/dynamic/image/width&#x3D;1200,height&#x3D;627,fit&#x3D;cover,gravity&#x3D;auto,format&#x3D;auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fgsnzhxgz5i7qru7ruonl.png" loading="lazy" class="media-object__media article-image" />
-                            <span class="media-object__text">
-                              <span>It is 2am and a file server that has been idle for hours starts writing hard — .docx to .docx.locked, one file after another, as fast as the disk will go. Somewhere in that list is the folder your backup job finished writing to earlier that night.
-Nothing in that sequence was aimed at your backup. It was simply reachable.
-That distinction matters, because it is the whole reason &quot;we have backups&quot; so often turns out to be true and useless on the same morning. In the incident write-ups I&#x27;ve read over the years, the backup is almost never destroyed in a separate, dramatic second act. It goes down in the first pass, as ordinary traffic, and nobody notices until someone tries to restore.
-Ransomware doesn&#x27;t know your file names. It enumerates what the machine can see: local volumes, mapped drives…</span>
-                                &ensp;<span class="article-reading-time">(&hairsp;7
-                                  min&hairsp;)</span>
-                            </span>
-                          </div>
-                        </a>
-                      </details>
-                    </article>
-                    <article>
-                      <details
-                        class="article-expander"
-                        data-action="toggle-native-accordion"
-                        data-accordion-key="https://dev.to/finnoakley52947/tenant-isolated-thumbnail-backups-handling-storage-api-rate-limits-2bjh"
-                        open
-                      >
-                        <summary class="article-expander__title">Tenant-Isolated Thumbnail Backups — Handling Storage API Rate Limits</summary>
-                        <a class="article-summary-link article-summary-box-outer" href="https://dev.to/finnoakley52947/tenant-isolated-thumbnail-backups-handling-storage-api-rate-limits-2bjh">
-                          <div class="article-summary-box-inner media-object">
-                              <img src="https://media2.dev.to/dynamic/image/width&#x3D;1200,height&#x3D;627,fit&#x3D;cover,gravity&#x3D;auto,format&#x3D;auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Flksxunhoscu0kod2oku9.png" loading="lazy" class="media-object__media article-image" />
-                            <span class="media-object__text">
-                              <span>Short answer: If thumbnail uploads hit a storage API rate limit, add tenant-aware concurrency limits and exponential backoff before changing providers. For a customer-support system, the important constraint is tenant isolation: one noisy tenant&#x27;s image-resize burst must not consume the retry budget for everyone else.
-My default design is one bounded queue per tenant, a small concurrency limit, and exponential backoff for HTTP 429 responses. The backup object should be addressed by tenant and snapshot identity, so a restore selector never has to guess which customer&#x27;s thumbnail it is reading. This is a boring design. Boring is useful here.
-Resizing one uploaded image can produce several derivatives. Multiply that by a support inbox importing attachments, and a worker can send a burst of ti…</span>
-                                &ensp;<span class="article-reading-time">(&hairsp;9
-                                  min&hairsp;)</span>
-                            </span>
-                          </div>
-                        </a>
-                      </details>
-                    </article>
-                    <article>
-                      <details
-                        class="article-expander"
-                        data-action="toggle-native-accordion"
-                        data-accordion-key="https://dev.to/franco_teddymangopuma_e/como-desarrolle-y-desplegue-una-aplicacion-web-con-react-firebase-firestore-y-github-actions-1cfk"
-                        open
-                      >
-                        <summary class="article-expander__title">Cómo desarrollé y desplegué una aplicación web con React, Firebase Firestore y GitHub Actions</summary>
-                        <a class="article-summary-link article-summary-box-outer" href="https://dev.to/franco_teddymangopuma_e/como-desarrolle-y-desplegue-una-aplicacion-web-con-react-firebase-firestore-y-github-actions-1cfk">
-                          <div class="article-summary-box-inner media-object">
-                              <img src="https://media2.dev.to/dynamic/image/width&#x3D;1200,height&#x3D;627,fit&#x3D;cover,gravity&#x3D;auto,format&#x3D;auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2F1nszzoxb1yad3doaawc2.png" loading="lazy" class="media-object__media article-image" />
-                            <span class="media-object__text">
-                              <span>Introducción
-Cuando desarrollamos una aplicación web, normalmente nos concentramos en que tenga una buena interfaz y que sus funciones trabajen correctamente. Sin embargo, una aplicación completa también necesita almacenar información, proteger los datos de sus usuarios y estar disponible desde Internet.
-En este proyecto decidí desarrollar TaskFlow, una aplicación web para gestionar tareas personales utilizando React y Firebase Cloud Firestore como base de datos NoSQL. La idea fue construir un sistema sencillo, pero que permitiera trabajar con datos reales, implementar autenticación y automatizar su publicación en la nube.
-Además, quería comprobar cómo funcionaba un proyecto que no dependiera de una base de datos relacional tradicional como MySQL o SQL Server. Por eso elegí Firestore, que …</span>
-                                &ensp;<span class="article-reading-time">(&hairsp;14
-                                  min&hairsp;)</span>
-                            </span>
-                          </div>
-                        </a>
-                      </details>
-                    </article>
-                    <article>
-                      <details
-                        class="article-expander"
-                        data-action="toggle-native-accordion"
-                        data-accordion-key="https://dev.to/haseebthedev0/balancing-geofencing-precision-and-battery-life-in-android-j88"
-                        open
-                      >
-                        <summary class="article-expander__title">Balancing Geofencing Precision and Battery Life in Android</summary>
-                        <a class="article-summary-link article-summary-box-outer" href="https://dev.to/haseebthedev0/balancing-geofencing-precision-and-battery-life-in-android-j88">
-                          <div class="article-summary-box-inner media-object">
-                              <img src="https://media2.dev.to/dynamic/image/width&#x3D;1200,height&#x3D;627,fit&#x3D;cover,gravity&#x3D;auto,format&#x3D;auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2F6lh3aftf1abqas2a3yox.png" loading="lazy" class="media-object__media article-image" />
-                            <span class="media-object__text">
-                              <span>It was the final twenty minutes of a silent meditation retreat. I had triple-checked my pockets, or so I thought. Just as the room reached absolute stillness, a high-pitched notification sound erupted from my jacket. It wasn&#x27;t just a simple chime; it was a loud, repetitive alert for a calendar event I had forgotten to dismiss. The collective sigh of thirty people was heavy enough to crush my soul. I left that room realizing that manual sound management is a broken system, and I needed to automate my phone&#x27;s silence protocols permanently.
-The fundamental issue is that humans are terrible at context switching. We are excellent at setting reminders, but we are consistently bad at remembering to toggle system settings when our physical environment changes. We walk into a classroom, a movie the…</span>
-                                &ensp;<span class="article-reading-time">(&hairsp;8
-                                  min&hairsp;)</span>
-                            </span>
-                          </div>
-                        </a>
-                      </details>
-                    </article>
-                    <article>
-                      <details
-                        class="article-expander"
-                        data-action="toggle-native-accordion"
-                        data-accordion-key="https://dev.to/maptosite/a-json-column-is-a-schema-decision-measuring-50000-orders-in-sqlite-and-d1-18i1"
-                        open
-                      >
-                        <summary class="article-expander__title">A JSON column is a schema decision: measuring 50,000 orders in SQLite and D1</summary>
-                        <a class="article-summary-link article-summary-box-outer" href="https://dev.to/maptosite/a-json-column-is-a-schema-decision-measuring-50000-orders-in-sqlite-and-d1-18i1">
-                          <div class="article-summary-box-inner media-object">
-                              <img src="https://media2.dev.to/dynamic/image/width&#x3D;1200,height&#x3D;627,fit&#x3D;cover,gravity&#x3D;auto,format&#x3D;auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2F1pwkl7g0ujrlp5yo5yww.png" loading="lazy" class="media-object__media article-image" />
-                            <span class="media-object__text">
-                              <span>An order with three lines. There are two ways to keep it in SQLite:
-CREATE TABLE order_items(order_id INTEGER, line_no INTEGER, sku TEXT,
-                         qty INTEGER, price_cents INTEGER, title TEXT,
-                         PRIMARY KEY(order_id, line_no));
-
-CREATE TABLE orders(id INTEGER PRIMARY KEY, placed_at TEXT, customer TEXT,
-                    status TEXT, items TEXT NOT NULL);   -- JSON array
-
-The second one is easier to write code against. You fetch an order, you have the order, lines included. No join, no ordering column, no &quot;did I forget a line&quot; bug. Every tutorial that introduces a JSON column says some version of this, and it is true.
-What none of those tutorials say is what the convenience costs at the specific points where a shop actually reads its own data: the da…</span>
-                                &ensp;<span class="article-reading-time">(&hairsp;16
-                                  min&hairsp;)</span>
-                            </span>
-                          </div>
-                        </a>
-                      </details>
-                    </article>
-                    <article>
-                      <details
-                        class="article-expander"
-                        data-action="toggle-native-accordion"
-                        data-accordion-key="https://dev.to/jeff_pdc/mcp-logging-that-redacts-pii-before-it-hits-the-log-3g1p"
-                        open
-                      >
-                        <summary class="article-expander__title">MCP Logging That Redacts PII Before It Hits the Log</summary>
-                        <a class="article-summary-link article-summary-box-outer" href="https://dev.to/jeff_pdc/mcp-logging-that-redacts-pii-before-it-hits-the-log-3g1p">
-                          <div class="article-summary-box-inner media-object">
-                              <img src="https://media2.dev.to/dynamic/image/width&#x3D;1200,height&#x3D;627,fit&#x3D;cover,gravity&#x3D;auto,format&#x3D;auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fb65blfy35h7g54n3g26a.png" loading="lazy" class="media-object__media article-image" />
-                            <span class="media-object__text">
-                              <span>Quick answer: An MCP server should pass every log line through a redaction layer before it is written, so personal data and secrets never land in plaintext. Prefer structured fields over dumping whole objects, mask known sensitive fields such as email, phone, card numbers, and Authorization headers, use pattern matching for free text, and log request and response bodies only when needed. Redaction happens at write time, not as a later cleanup pass.
-Tool calls and their errors are exactly what you want to record for debugging, but the same calls carry user input, identifiers, and credentials. Logs also tend to be copied into monitoring, archives, and exports, and they can be retained far longer than the original request, so a single unmasked line spreads widely. The Authorization header, a …</span>
-                                &ensp;<span class="article-reading-time">(&hairsp;7
-                                  min&hairsp;)</span>
-                            </span>
-                          </div>
-                        </a>
-                      </details>
-                    </article>
                 </section>
               </section>
             </li>
@@ -39644,40 +39959,6 @@ Tool calls and their errors are exactly what you want to record for debugging, b
                           <div class="article-summary-box-inner media-object">
                             <span class="media-object__text">
                               <span>With ascendent Democrats ready to pursue their own crypto and tech agendas next year, the final weeks of this session probably won&#x27;t produce crypto surprises.</span>
-                            </span>
-                          </div>
-                        </a>
-                      </details>
-                    </article>
-                    <article>
-                      <details
-                        class="article-expander"
-                        data-action="toggle-native-accordion"
-                        data-accordion-key="046564e8-bc48-4f07-93a5-09d0a9282a7c"
-                        open
-                      >
-                        <summary class="article-expander__title">Changing of Lagarde: How the candidates to be next ECB president view bitcoin, stablecoins and CBDCs</summary>
-                        <a class="article-summary-link article-summary-box-outer" href="https://www.coindesk.com/policy/2026/11/14/changing-of-lagarde-how-the-candidates-to-be-next-ecb-president-view-bitcoin-stablecoins-and-cbdcs">
-                          <div class="article-summary-box-inner media-object">
-                            <span class="media-object__text">
-                              <span>ECB President Christine Lagarde will step down from her post in February 2027, and none of the primary candidates to succeed her are great fans of crypto.</span>
-                            </span>
-                          </div>
-                        </a>
-                      </details>
-                    </article>
-                    <article>
-                      <details
-                        class="article-expander"
-                        data-action="toggle-native-accordion"
-                        data-accordion-key="8dd3e265-033e-4c68-84a6-9f4605bdb788"
-                        open
-                      >
-                        <summary class="article-expander__title">XRP crashes to its lowest since November 2024 as money leaves crypto</summary>
-                        <a class="article-summary-link article-summary-box-outer" href="https://www.coindesk.com/markets/2026/11/15/xrp-crashes-to-its-lowest-since-november-2024-as-money-leaves-crypto">
-                          <div class="article-summary-box-inner media-object">
-                            <span class="media-object__text">
-                              <span>XRP tanked to its lowest level since November 2024 as ETF outflows and shrinking stablecoin supply add to pressure on crypto markets.</span>
                             </span>
                           </div>
                         </a>
@@ -39732,27 +40013,6 @@ The post OPPO Reno17 Series Specifications Leaked Ahead Of China Launch appeared
                             <span class="media-object__text">
                               <span>Facebook has announced that it will permanently delete users’ additional profiles starting 14 December 2026. The upcoming change does not affect their main profiles, which are the first profiles created when signing up for the platform. For those unfamiliar, Facebook introduced its Additional Profiles feature on 21 September 2023. It allowed eligible users to create […]
 The post Facebook To Discontinue Additional Profiles Starting 14 December 2026 appeared first on Lowyat.NET.</span>
-                                &ensp;<span class="article-reading-time">(&hairsp;44
-                                  min&hairsp;)</span>
-                            </span>
-                          </div>
-                        </a>
-                      </details>
-                    </article>
-                    <article>
-                      <details
-                        class="article-expander"
-                        data-action="toggle-native-accordion"
-                        data-accordion-key="https://www.lowyat.net/?p&#x3D;409765"
-                        open
-                      >
-                        <summary class="article-expander__title">“Stand With Jensen” Campaign To Reinstate Former NVIDIA CEO Surpasses 100,000 Signatures</summary>
-                        <a class="article-summary-link article-summary-box-outer" href="https://www.lowyat.net/2026/409765/stand-with-jensen-campaign-to-reinstate-former-nvidia-ceo-surpasses-100000-signatures/">
-                          <div class="article-summary-box-inner media-object">
-                              <img src="https://www.lowyat.net/wp-content/uploads/2026/11/Stand-by-Jensen-1-1240x630.webp" loading="lazy" class="media-object__media article-image" />
-                            <span class="media-object__text">
-                              <span>A campaign to reinstated Jensen Huang, former CEO and President of NVIDIA, going by the name “Stand By Jensen”, has now surpassed the 100,000 signature milestone. At the time of writing, the number, specifically, had already gone beyond 140,000 signatures. Of the more than 140,000 signatories, 6,981 of them are from within NVIDIA itself. That’s […]
-The post “Stand With Jensen” Campaign To Reinstate Former NVIDIA CEO Surpasses 100,000 Signatures appeared first on Lowyat.NET.</span>
                                 &ensp;<span class="article-reading-time">(&hairsp;44
                                   min&hairsp;)</span>
                             </span>
@@ -39889,8 +40149,8 @@ That gap creates a heavy cognitive load for human agents who must piece together
       </section>
 
     <footer>
-      <a class="footer-link" href="https://github.com/JokerHin/RSS-Reader/actions/runs/46257510216">
-        <time id="build-timestamp" datetime="2026-11-29T11:30:38.006Z">2026-11-29T11:30:38.006Z</time>
+      <a class="footer-link" href="https://github.com/JokerHin/RSS-Reader/actions/runs/46303614152">
+        <time id="build-timestamp" datetime="2026-11-29T19:56:31.386Z">2026-11-29T19:56:31.386Z</time>
       </a>
       <a class="footer-link" href="https://github.com/osmoscraft/osmosfeed">osmosfeed 1.15.1</a>
     </footer>
