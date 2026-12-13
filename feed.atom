@@ -2,10 +2,525 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
     <id>https://JokerHin.github.io/RSS-Reader/index.html</id>
     <title>Kar Hin RSS Feed</title>
-    <updated>2026-12-12T12:08:26.341Z</updated>
+    <updated>2026-12-13T05:02:00.060Z</updated>
     <generator>osmosfeed 1.15.1</generator>
     <link rel="alternate" href="https://JokerHin.github.io/RSS-Reader/index.html"/>
     <link rel="self" href="https://JokerHin.github.io/RSS-Reader/feed.atom"/>
+    <entry>
+        <title type="html"><![CDATA[Our webhook IP allowlist was one egress IP out of date]]></title>
+        <id>https://dev.to/payneteasy/our-webhook-ip-allowlist-was-one-egress-ip-out-of-date-524g</id>
+        <link href="https://dev.to/payneteasy/our-webhook-ip-allowlist-was-one-egress-ip-out-of-date-524g"/>
+        <updated>2026-12-13T05:00:13.000Z</updated>
+        <summary type="html"><![CDATA[Found this when a merchant said about 4% of payment webhooks never arrived. The gateway dashboard showed those deliveries as failed with connection timeouts. Everything else worked, and the endpoint was healthy.
+The cause was a firewall rule. Someone had added an allowlist for the gateway's webhook source IPs, which sounds like good hygiene. The list had three addresses, copied from the docs two years earlier. The provider had since added a fourth egress IP behind the same load balancer. Deliveries were spread across all four, so roughly one in four attempts hit a silent drop. Retries went out from a rotating pool too, so most events still got through on attempt two or three. That's why nobody noticed for weeks. Only events that failed on every attempt in the retry window were lost, and those were the ones that showed up as stuck orders.
+What we changed:
+Verify the HMAC signature and treat that as the real auth. The IP list is a second layer, not the gate.
+If you keep the allowlist, fetch it from the provider's published list on a schedule and alert on a diff.
+Add a reconciliation job that polls the status of any order pending longer than 15 minutes, so a dropped webhook never becomes a support ticket.
+Do you allowlist webhook IPs at all, or rely on signatures only? And how do you catch the silent drop?
+Payneteasy handles this kind of payment flow for merchants and PSPs — see how it works.]]></summary>
+        <author>
+            <name>Payneteasy</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Count buying sessions, not purchase events: a BigQuery test fixture]]></title>
+        <id>https://dev.to/zilla_baba_9a66ccc2ccbebb/count-buying-sessions-not-purchase-events-a-bigquery-test-fixture-2p60</id>
+        <link href="https://dev.to/zilla_baba_9a66ccc2ccbebb/count-buying-sessions-not-purchase-events-a-bigquery-test-fixture-2p60"/>
+        <updated>2026-12-13T05:00:07.000Z</updated>
+        <summary type="html"><![CDATA[A conversion report can pass a visual review and still count one shopper twice. Here is a deliberately small BigQuery fixture for the aggregation step. It models what happens when two orders, or two copies of a purchase event, appear in a single session. It is not a measurement of AI traffic.
+Run this as BigQuery GoogleSQL. The fixture starts at the event grain but supplies an already resolved session key, landing path and source bucket. The point is to test the counting logic independently from source attribution.
+WITH fixture AS (
+  SELECT 'a1' AS sid, '/p/kettle' AS landing, 'identified_ai' AS source,
+         'page_view' AS event_name
+  UNION ALL SELECT 'a1', '/p/kettle', 'identified_ai', 'purchase'
+  UNION ALL SELECT 'a1', '/p/kettle', 'identified_ai', 'purchase'
+  UNION ALL SELECT 'a…]]></summary>
+        <author>
+            <name>SEO MAESTRO</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Exams Are Broken and AI Broke Them. What Replaces Them?]]></title>
+        <id>https://dev.to/faraz_farhan_83ed23a154a2/exams-are-broken-and-ai-broke-them-what-replaces-them-5ahb</id>
+        <link href="https://dev.to/faraz_farhan_83ed23a154a2/exams-are-broken-and-ai-broke-them-what-replaces-them-5ahb"/>
+        <updated>2026-12-13T05:00:00.000Z</updated>
+        <summary type="html"><![CDATA[A student sits an exam. The paper in front of them was written by a model in forty seconds, and nobody in the room can tell. The marker grades it half a grade higher than the real students sitting next to them. The university calls it a fair test. The student calls it Tuesday.
+That is not a prediction. That already happened, in a real university, under real exam conditions, and the results were published in a peer reviewed journal. The exam, as we know it, is broken. AI did not break it alone. AI just proved it was already broken, and now we have to decide what replaces it.
+In 2024, researchers at the University of Reading ran a blind test that should have ended the debate. They injected 33 fictitious student IDs into five real undergraduate psychology modules and submitted exam answers wr…]]></summary>
+        <author>
+            <name>FARHAN HABIB FARAZ</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Why does your Galaxy's Dual Messenger stop working after a firmware update, and how do you fix it?]]></title>
+        <id>https://dev.to/samfware/why-does-your-galaxys-dual-messenger-stop-working-after-a-firmware-update-and-how-do-you-fix-it-4n6i</id>
+        <link href="https://dev.to/samfware/why-does-your-galaxys-dual-messenger-stop-working-after-a-firmware-update-and-how-do-you-fix-it-4n6i"/>
+        <updated>2026-12-13T04:59:25.000Z</updated>
+        <summary type="html"><![CDATA[You tap the second WhatsApp icon with the little orange badge, and instead of your other account you get a blank screen. Or the cloned app opens, then closes itself a second later. Or Dual Messenger has vanished from Settings altogether, even though it worked fine yesterday.
+This usually shows up right after a firmware update, and it rarely means your second account is gone. Dual Messenger is not a normal app. It depends on a separate user profile that the system manages quietly in the background, and an update can disturb that profile, reset the feature, or leave the cloned apps pointing at data they can no longer read. Work through the checks below in order.
+Start with the simplest possibility. Updates sometimes reset feature toggles, and Dual Messenger is one of the settings that can co…]]></summary>
+        <author>
+            <name>SamFware</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[How to check for GitHub updates behind a shared IP in a portable Windows app]]></title>
+        <id>https://dev.to/__de100x/how-to-check-for-github-updates-behind-a-shared-ip-in-a-portable-windows-app-42dl</id>
+        <link href="https://dev.to/__de100x/how-to-check-for-github-updates-behind-a-shared-ip-in-a-portable-windows-app-42dl"/>
+        <updated>2026-12-13T04:58:42.000Z</updated>
+        <summary type="html"><![CDATA[Two Windows PCs ran the same version of MrTor. One reported that it was up to date. The other returned HTTP 403 with “rate limit exceeded”. A few days earlier, the updater had failed with a missing file before it could even ask GitHub for a version.
+These failures changed two things about how we ship MrTor, a portable BitTorrent client for Windows. We test the packaged executable and give it a stable address for release metadata.
+In 1.0.0, creating the default Python TLS context could raise FileNotFoundError. The Python build on the packaging machine referenced an extra certificate file. PyInstaller had left that dependency behind.
+The 1.0.1 build includes the extra file when present. We also added an update probe to the packaged executable. From PowerShell in the extracted folder, run
+.\M…]]></summary>
+        <author>
+            <name>Mark</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[How I extract every string from a Unity project (and why it's harder than it looks)]]></title>
+        <id>https://dev.to/xleonmoon/how-i-extract-every-string-from-a-unity-project-and-why-its-harder-than-it-looks-2hpa</id>
+        <link href="https://dev.to/xleonmoon/how-i-extract-every-string-from-a-unity-project-and-why-its-harder-than-it-looks-2hpa"/>
+        <updated>2026-12-13T04:58:32.000Z</updated>
+        <summary type="html"><![CDATA[I built a small tool that pulls every player-facing string out of a Unity project into one CSV. The hard part wasn't the scanning — it was deciding what counts as text worth translating.
+Here are the four places text actually lives, the three problems that took the most time, and what I'd do differently.
+.cs — string literals, interpolated strings, string.Format arguments
+.prefab — the default text on Text / TextMeshPro components
+.unity — the same components placed directly in a scene
+.asset — ScriptableObject data (dialogue, item names, descriptions)
+Search only the scripts and you get maybe half. The rest ships in English.
+A regex like "([^"]*)" breaks on escaped quotes, on interpolated strings, and on strings split across lines.
+I ended up parsing the actual syntax tree with Roslyn (Sy…]]></summary>
+        <author>
+            <name>xleonmoon-eng</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Seven free browser tools for freelancers and creators (one HTML file each, no sign-up)]]></title>
+        <id>https://dev.to/backpronote/seven-free-browser-tools-for-freelancers-and-creators-one-html-file-each-no-sign-up-2a6k</id>
+        <link href="https://dev.to/backpronote/seven-free-browser-tools-for-freelancers-and-creators-one-html-file-each-no-sign-up-2a6k"/>
+        <updated>2026-12-13T04:58:28.000Z</updated>
+        <summary type="html"><![CDATA[I keep seeing the same three questions in freelance and creator communities:
+"How much should I charge for this?"
+"What do I actually take home after fees and tax?"
+"Can I send an invoice without paying for another subscription?"
+So I put seven small tools on one page. Each one is a single HTML file that runs in the browser, stores nothing on a server, and needs no account. They are free and stay free.
+Instant Freelance Quote & Invoice Generator — add client, items, quantity and rate; it totals everything and prints to PDF through the browser's own print dialog. No watermark, no sign-up.
+Creator RPM & Sponsorship Rate Calculator — turns views into an estimated RPM and gives a starting range for a brand deal based on views, engagement and usage rights.
+Freelance Rate Calculator (Rate Finder…]]></summary>
+        <author>
+            <name>Backpro</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Before You Install an APK: Check the Version, Hash and Signature]]></title>
+        <id>https://dev.to/mtmanagerguide/before-you-install-an-apk-check-the-version-hash-and-signature-4173</id>
+        <link href="https://dev.to/mtmanagerguide/before-you-install-an-apk-check-the-version-hash-and-signature-4173"/>
+        <updated>2026-12-13T04:58:16.000Z</updated>
+        <summary type="html"><![CDATA[Sideloading is normal in Android tooling, but "I downloaded it from a search result" is not a verification step. Three quick checks catch most bad files:
+Version: confirm the version name/code matches the release you intended to get. An old build can reintroduce bugs that were already fixed.
+SHA256 hash: compute the file's hash and compare it with a hash published by a source you trust. One changed character means a different file.
+Signing certificate: an update must be signed with the same certificate as the installed app. If Android refuses an update over a signature mismatch, stop — that refusal is protecting you.
+MT Manager is handy here because it can inspect an APK on the phone: package details, version, and signing information, without moving the file to a PC first. It doesn't make an untrusted file trustworthy; it makes the checks fast enough that you'll actually do them.
+Rule of thumb: if a download page won't tell you the exact version, won't show a hash, and pushes a modified "premium unlocked" build, close the tab. We track MT Manager releases and verification details at MT Manager Guide (https://mt-manager-apk.com) — unofficial, and not affiliated with the app's developers.]]></summary>
+        <author>
+            <name>MT Manager Guide</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Coding agents can't hear a sound effect land 80 ms late]]></title>
+        <id>https://dev.to/renolu/coding-agents-cant-hear-a-sound-effect-land-80-ms-late-5h9l</id>
+        <link href="https://dev.to/renolu/coding-agents-cant-hear-a-sound-effect-land-80-ms-late-5h9l"/>
+        <updated>2026-12-13T04:58:01.000Z</updated>
+        <summary type="html"><![CDATA[Coding agents can now write the code that renders a product demo or a launch film, but they cannot hear what they made. They cannot tell a premium key press from a cheap one, notice a hit that lands 80 ms after the cut, or hear the music swell in the wrong place. earshot, from Leonxlnx/earshot, gives them ears by turning sound into evidence an agent can reason about.
+It runs locally on CPU, as a CLI, a Python API and an MCP server.
+The core commands answer the questions you would ask a sound designer:
+$ earshot describe enter.ogg
+  0.56 s short transient (attack 3 ms, decays in 190 ms). Sounds most like:
+  a single mechanical keyboard key press (z +5.4) ...
+
+$ earshot match key.ogg "a deep thocky mechanical keyboard press" --alts "a clicky blue switch keyboard" "a mouse click"
+  strong (z …]]></summary>
+        <author>
+            <name>Reno Lu</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Go Payment Reconciliation: How to Bound Redis and AWS SQS Retries]]></title>
+        <id>https://dev.to/seraphinalyn7139/go-payment-reconciliation-how-to-bound-redis-and-aws-sqs-retries-5amd</id>
+        <link href="https://dev.to/seraphinalyn7139/go-payment-reconciliation-how-to-bound-redis-and-aws-sqs-retries-5amd"/>
+        <updated>2026-12-13T04:57:35.000Z</updated>
+        <summary type="html"><![CDATA[Choose AWS SQS for nightly payment reconciliation when the platform team needs built-in retry and dead-letter infrastructure; choose Redis when a smaller, real-time workload justifies owning retry scheduling and job failure management. Short answer: assign ownership of exhausted retries before choosing the broker, and make the reconciliation result idempotent before enabling redrive.
+A payment provider can finish a request before the worker records its outcome. Retrying an unresolved task is reasonable. Treating it as a new financial operation is dangerous. This runbook uses illustrative settlement records to test that boundary, then budgets recovery traffic against the nightly close.
+The SLO should describe completed reconciliation, not messages accepted by a queue. A fast broker cannot r…]]></summary>
+        <author>
+            <name>SeraphinaLyn7139</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Vibe Games: All You Need — An Open Publishing Wiki for 20 Global Game Platforms]]></title>
+        <id>https://dev.to/lumiogames/vibe-games-all-you-need-an-open-publishing-wiki-for-20-global-game-platforms-531c</id>
+        <link href="https://dev.to/lumiogames/vibe-games-all-you-need-an-open-publishing-wiki-for-20-global-game-platforms-531c"/>
+        <updated>2026-12-13T04:57:19.000Z</updated>
+        <summary type="html"><![CDATA[📌 We built the most thorough global 20-platform game publishing playbook, free on lumio.games, with a prompt so your AI Agent can read the whole wiki for you.
+Hit follow, bookmark our site to subscribe for updates, and share this with any indie dev who is self-publishing.
+
+At the end of last month I published our devlog (Closing the AI-Native Game Engineering Loop) after wrapping up AI game coding, so this month my focus moved to publishing and art.
+We had actually lined up our own game for Lunar New Year 2027, aiming straight for the February Steam Next Fest. Then Valve cancelled the February Next Fest and blew up our entire launch timeline overnight.
+Honestly, it was a frustrating week. AI makes building games faster than ever, over a thousand new titles flood Steam every week, and actu…]]></summary>
+        <author>
+            <name>Lumio Games</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Querying CMS NPPES v2.1, Medicare PECOS & HHS OIG LEIE in One API Call (Zero-Dependency Python & Node.js)]]></title>
+        <id>https://dev.to/pulasena/querying-cms-nppes-v21-medicare-pecos-hhs-oig-leie-in-one-api-call-zero-dependency-python--1bej</id>
+        <link href="https://dev.to/pulasena/querying-cms-nppes-v21-medicare-pecos-hhs-oig-leie-in-one-api-call-zero-dependency-python--1bej"/>
+        <updated>2026-12-13T04:56:26.000Z</updated>
+        <summary type="html"><![CDATA[If you have ever built a U.S. healthcare credentialing, EHR onboarding, or Revenue Cycle Management (RCM) pipeline, you know the pain of reconciling four separate federal datasets just to verify one 10-digit NPI:
+CMS NPPES v2.1 for practice locations, licenses, and 10-character NUCC taxonomy codes.
+HHS OIG LEIE (UPDATED.csv) for mandatory monthly exclusion screening under Social Security Act §1128.
+CMS PECOS Order & Referring to confirm whether a practitioner can legally order Part B labs, imaging, DMEPOS, or Home Health.
+CMS Medicare Part B Utilization & Specialty Crosswalks to map 10-character NUCC codes (like 208M00000X) to 2-digit CMS Medicare Specialty Codes (C6) and avoid CMS-1500 Box 24J CO-16 / N255 denials.
+Instead of downloading and joining multi-gigabyte federal CSVs on a cron j…]]></summary>
+        <author>
+            <name>pulasena</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Extracting Smart Home Device Firmware with Electromagnetic Fault Injection]]></title>
+        <id>https://github.com/vegantransistor/BoschSmartHome/blob/main/P2/README.md</id>
+        <link href="https://github.com/vegantransistor/BoschSmartHome/blob/main/P2/README.md"/>
+        <updated>2026-12-13T04:34:55.000Z</updated>
+        <summary type="html"><![CDATA[Comments]]></summary>
+        <author>
+            <name>Hacker News</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[NACSA Warns Of AI-Driven Cyber Threats Following Petron Attack]]></title>
+        <id>https://www.lowyat.net/?p=411478</id>
+        <link href="https://www.lowyat.net/2026/411478/nacsa-ai-cyber-threats-petron/"/>
+        <updated>2026-12-13T04:33:48.000Z</updated>
+        <summary type="html"><![CDATA[The National Cyber Security Agency (NACSA) has warned of growing cyber threats driven by artificial intelligence (AI), following a recent cyberattack on Petron Malaysia’s Fleet Card system. The agency cautioned that malicious actors are increasingly leveraging AI capabilities to improve the speed, accuracy and scale of their attacks. According to NACSA chief executive Dr Megat […]
+The post NACSA Warns Of AI-Driven Cyber Threats Following Petron Attack appeared first on Lowyat.NET.]]></summary>
+        <author>
+            <name>Heirul Kamel</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Report: Samsung May Use Exynos Chips More As Competitors Get Pricier]]></title>
+        <id>https://www.lowyat.net/?p=411473</id>
+        <link href="https://www.lowyat.net/2026/411473/samsung-more-exynos-competitors-pricier/"/>
+        <updated>2026-12-13T03:41:04.000Z</updated>
+        <summary type="html"><![CDATA[Currently, Samsung phones come in a mix of flagship chips by Qualcomm and its own Exynos chips. But as third-party chips become more expensive, the South Korean tech giant may look to simply spend more on making its own chips to be put in its own phones. On the flip side, this may result in […]
+The post Report: Samsung May Use Exynos Chips More As Competitors Get Pricier appeared first on Lowyat.NET.]]></summary>
+        <author>
+            <name>Ian Chee</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[SSH-only operating system for the Macintosh SE]]></title>
+        <id>https://tinkerdifferent.com/threads/i-wrote-an-ssh-only-operating-system-for-the-macintosh-se-no-mac-os-underneath.5766/</id>
+        <link href="https://tinkerdifferent.com/threads/i-wrote-an-ssh-only-operating-system-for-the-macintosh-se-no-mac-os-underneath.5766/"/>
+        <updated>2026-12-13T03:11:46.000Z</updated>
+        <summary type="html"><![CDATA[Comments]]></summary>
+        <author>
+            <name>Hacker News</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Unblockable Communication with Gravity [pdf]]]></title>
+        <id>https://arxiv.org/abs/2511.16710</id>
+        <link href="https://arxiv.org/abs/2511.16710"/>
+        <updated>2026-12-13T03:09:09.000Z</updated>
+        <summary type="html"><![CDATA[Comments]]></summary>
+        <author>
+            <name>Hacker News</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Where does P-256 live in a passport?]]></title>
+        <id>https://unmitigatedrisk.com/2026/12/where-does-p-256-live-in-a-passport/</id>
+        <link href="https://unmitigatedrisk.com/2026/12/where-does-p-256-live-in-a-passport/"/>
+        <updated>2026-12-13T02:51:43.000Z</updated>
+        <summary type="html"><![CDATA[Comments]]></summary>
+        <author>
+            <name>Hacker News</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Seagate has sold out all of next years HDD supply, raising prices to test demand]]></title>
+        <id>https://www.tomshardware.com/pc-components/hdds/seagate-has-sold-out-all-of-next-years-hdd-supply-keeps-raising-prices-to-test-demand-and-still-hasnt-hit-a-price-ceiling-margins-surge-from-20-percent-to-60-percent-amid-14-quarter-shortage</id>
+        <link href="https://www.tomshardware.com/pc-components/hdds/seagate-has-sold-out-all-of-next-years-hdd-supply-keeps-raising-prices-to-test-demand-and-still-hasnt-hit-a-price-ceiling-margins-surge-from-20-percent-to-60-percent-amid-14-quarter-shortage"/>
+        <updated>2026-12-13T01:05:38.000Z</updated>
+        <summary type="html"><![CDATA[Comments]]></summary>
+        <author>
+            <name>Hacker News</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[S-Transistors Reports 99.86% Pilot-Line Wafer Yield for Graphene Transistors]]></title>
+        <id>https://quantumcomputingreport.com/s-transistors-reports-99-86-pilot-line-wafer-yield-for-graphene-based-superconducting-transistors/</id>
+        <link href="https://quantumcomputingreport.com/s-transistors-reports-99-86-pilot-line-wafer-yield-for-graphene-based-superconducting-transistors/"/>
+        <updated>2026-12-13T01:03:29.000Z</updated>
+        <summary type="html"><![CDATA[Comments]]></summary>
+        <author>
+            <name>Hacker News</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Installing PWA just became way easier]]></title>
+        <id>https://blogs.windows.com/msedgedev/2026/12/10/making-the-web-a-better-place-to-discover-and-install-apps/</id>
+        <link href="https://blogs.windows.com/msedgedev/2026/12/10/making-the-web-a-better-place-to-discover-and-install-apps/"/>
+        <updated>2026-12-13T00:21:40.000Z</updated>
+        <summary type="html"><![CDATA[Comments]]></summary>
+        <author>
+            <name>Hacker News</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[OpenAI's proof of the Extended Riemann Hypothesis passes lean checks]]></title>
+        <id>https://math.mit.edu/~drew/erh/</id>
+        <link href="https://math.mit.edu/~drew/erh/"/>
+        <updated>2026-12-12T22:48:46.000Z</updated>
+        <summary type="html"><![CDATA[Comments]]></summary>
+        <author>
+            <name>Hacker News</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Algebraic Independence of Odd Zeta Values [pdf]]]></title>
+        <id>https://github.com/openai/math/blob/main/preprints/Algebraic-independence-of-odd-zeta-values-December-11-2026/paper.pdf</id>
+        <link href="https://github.com/openai/math/blob/main/preprints/Algebraic-independence-of-odd-zeta-values-December-11-2026/paper.pdf"/>
+        <updated>2026-12-12T22:26:36.000Z</updated>
+        <summary type="html"><![CDATA[Comments]]></summary>
+        <author>
+            <name>Hacker News</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[BMDS – Bare Metal Do Stuff]]></title>
+        <id>https://github.com/jthwho/bmds</id>
+        <link href="https://github.com/jthwho/bmds"/>
+        <updated>2026-12-12T22:17:45.000Z</updated>
+        <summary type="html"><![CDATA[Comments]]></summary>
+        <author>
+            <name>Hacker News</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[I found re-used images in Alzheimer's papers]]></title>
+        <id>https://science.caseyhandmer.com/alzheimers/</id>
+        <link href="https://science.caseyhandmer.com/alzheimers/"/>
+        <updated>2026-12-12T21:44:48.000Z</updated>
+        <summary type="html"><![CDATA[Comments]]></summary>
+        <author>
+            <name>Hacker News</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Zinc: An OCaml Bytecode CPU on FPGA]]></title>
+        <id>https://www.tunbury.org/2026/12/02/zinc-fpga/</id>
+        <link href="https://www.tunbury.org/2026/12/02/zinc-fpga/"/>
+        <updated>2026-12-12T21:13:04.000Z</updated>
+        <summary type="html"><![CDATA[Comments]]></summary>
+        <author>
+            <name>Hacker News</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Bitcoin cryptographer says moving to new signature cryptography ‘has to be Bitcoin’s top priority’]]></title>
+        <id>e1c6872b-1d72-52d7-9d81-4d77d7c135ac</id>
+        <link href="https://www.theblock.co/news/ecosystems/2026-12-12-bitcoin-cryptographer-says-moving-to-new-signature-cryptography-has-to-be-bitcoins-top-priority-455046"/>
+        <updated>2026-12-12T21:12:07.000Z</updated>
+        <summary type="html"><![CDATA[Tim Ruffing said the new attack OpenAI and Anthropic found could potentially carry a big one-time cost, after which breaking each key could be cheap.]]></summary>
+        <author>
+            <name>Zack Abrams</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Debian Linux on 2020 iPad Pro with A12Z SoC]]></title>
+        <id>https://github.com/Pauli1Go/a12z-linux</id>
+        <link href="https://github.com/Pauli1Go/a12z-linux"/>
+        <updated>2026-12-12T20:33:39.000Z</updated>
+        <summary type="html"><![CDATA[Comments]]></summary>
+        <author>
+            <name>Hacker News</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Cat Petting Simulator]]></title>
+        <id>https://pet-the-cat.pages.dev/</id>
+        <link href="https://pet-the-cat.pages.dev/"/>
+        <updated>2026-12-12T20:19:27.000Z</updated>
+        <summary type="html"><![CDATA[Comments]]></summary>
+        <author>
+            <name>Hacker News</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Bitcoin ETFs snap six-week outflow streak with $571 million weekly inflow, despite Friday losses]]></title>
+        <id>2486492e-ef4b-5dc2-8fd9-b86ce2c6df6b</id>
+        <link href="https://www.theblock.co/news/markets/2026-12-12-bitcoin-etfs-snap-six-week-outflow-streak-with-571-million-weekly-inflow-despite-friday-losses-455042"/>
+        <updated>2026-12-12T19:01:02.000Z</updated>
+        <summary type="html"><![CDATA[Bitcoin and Hyperliquid funds were the only two of 15 categories to post weekly inflows, and U.S. spot crypto ETFs took in about $493.3 million combined.]]></summary>
+        <author>
+            <name>Zack Abrams</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Bitcoin staking pioneer Babylon sees deposits plunge 92% in 17 days as Kraken exits]]></title>
+        <id>37d9e23f-18e8-4d12-875a-5aa3e7e0bd2f</id>
+        <link href="https://www.coindesk.com/business/2026/12/12/bitcoin-staking-pioneer-babylon-sees-deposits-plunge-92-in-17-days-as-kraken-exits"/>
+        <updated>2026-12-12T18:55:27.000Z</updated>
+        <summary type="html"><![CDATA[Staked BTC dropped from roughly 41,600 to 5,400 in eight days, with Kraken withdrawing an estimated 33,000 bitcoin before discontinuing service.]]></summary>
+        <author>
+            <name>Francisco Rodrigues</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Show HN: Fixing IKEA's locked air monitor by writing to its sensor's I²C bus]]></title>
+        <id>https://github.com/tuct/alpstuga-esphome</id>
+        <link href="https://github.com/tuct/alpstuga-esphome"/>
+        <updated>2026-12-12T18:35:46.000Z</updated>
+        <summary type="html"><![CDATA[Comments]]></summary>
+        <author>
+            <name>Hacker News</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[The abc conjecture [pdf]]]></title>
+        <id>https://github.com/openai/math/blob/main/preprints/The-abc-conjecture-December-11-2026/paper.pdf</id>
+        <link href="https://github.com/openai/math/blob/main/preprints/The-abc-conjecture-December-11-2026/paper.pdf"/>
+        <updated>2026-12-12T18:11:14.000Z</updated>
+        <summary type="html"><![CDATA[Comments]]></summary>
+        <author>
+            <name>Hacker News</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[A bitcoin miner scoops up $1.1 million in misplaced BTC after apparent transfer error]]></title>
+        <id>b569f215-fa3d-4ec6-ab37-47ca3eb82473</id>
+        <link href="https://www.coindesk.com/business/2026/12/12/a-bitcoin-miner-scoops-up-usd1-1-million-in-misplaced-btc-after-apparent-transfer-error"/>
+        <updated>2026-12-12T17:43:48.000Z</updated>
+        <summary type="html"><![CDATA[Galaxy Digital's Alex Thorn highlighted the event, which occurred amid growing concerns over cryptographic security threats.]]></summary>
+        <author>
+            <name>Francisco Rodrigues</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[MediaTek AP driver: WPA2/WPA3 auth bypass, SAE key recovery, pre-auth DoS, more]]></title>
+        <id>https://www.openwall.com/lists/oss-security/2026/12/12/5</id>
+        <link href="https://www.openwall.com/lists/oss-security/2026/12/12/5"/>
+        <updated>2026-12-12T17:42:47.000Z</updated>
+        <summary type="html"><![CDATA[Comments]]></summary>
+        <author>
+            <name>Hacker News</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[DeFi protocol collected $2.68 million in fees as a hack wiped out $9.9 million in its deposits]]></title>
+        <id>253ab2aa-aa26-4b52-92b4-b4fecd00b08e</id>
+        <link href="https://www.coindesk.com/business/2026/12/12/defi-protocol-collected-usd2-68-million-in-fees-as-a-hack-wiped-out-usd9-9-million-in-its-deposits"/>
+        <updated>2026-12-12T17:16:39.000Z</updated>
+        <summary type="html"><![CDATA[The attacker netted $5.19 million while Hylo collected $2.68 million in fees, leaving depositors facing a multimillion-dollar shortfall.]]></summary>
+        <author>
+            <name>Francisco Rodrigues</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Critical security update in Home Assistant 2026.12.2]]></title>
+        <id>https://www.home-assistant.io/blog/2026/12/11/critical-security-update-in-home-assistant-2026-12-2/</id>
+        <link href="https://www.home-assistant.io/blog/2026/12/11/critical-security-update-in-home-assistant-2026-12-2/"/>
+        <updated>2026-12-12T17:04:55.000Z</updated>
+        <summary type="html"><![CDATA[Comments]]></summary>
+        <author>
+            <name>Hacker News</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[TableTop-Beamer: Atmospheric projection mapping for tabletop board games]]></title>
+        <id>https://github.com/McFredward/TableTop-Beamer</id>
+        <link href="https://github.com/McFredward/TableTop-Beamer"/>
+        <updated>2026-12-12T17:02:50.000Z</updated>
+        <summary type="html"><![CDATA[Comments]]></summary>
+        <author>
+            <name>Hacker News</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Australian crypto app Bamboo freezes withdrawals, leaving $18.5 million of customer funds in limbo]]></title>
+        <id>d60d77a4-5914-468a-a5e0-0e7b03fb7668</id>
+        <link href="https://www.coindesk.com/business/2026/12/12/australian-crypto-app-bamboo-freezes-withdrawals-leaving-usd18-5-million-of-customer-funds-in-limbo"/>
+        <updated>2026-12-12T16:55:48.000Z</updated>
+        <summary type="html"><![CDATA[Bamboo owned the assets it bought for users, leaving them as unsecured creditors after a service provider went bust.]]></summary>
+        <author>
+            <name>Francisco Rodrigues</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[‘gg no re’: Hacker nets $5.2 million from Solana protocol Hylo in 12 seconds]]></title>
+        <id>e7845879-885b-54a8-a83b-e03e346d780b</id>
+        <link href="https://www.theblock.co/news/defi/2026-12-12-gg-no-re-hacker-nets-5-2-million-from-solana-protocol-hylo-in-12-seconds-455033"/>
+        <updated>2026-12-12T16:12:33.000Z</updated>
+        <summary type="html"><![CDATA[About 40 minutes after the attack began, the attacker's wallet posted an onchain message bragging about the exploit: "gg no re see you on x.com."]]></summary>
+        <author>
+            <name>Zack Abrams</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Report: TNG Digital IPO May Take Place As Soon As Next Year]]></title>
+        <id>https://www.lowyat.net/?p=411470</id>
+        <link href="https://www.lowyat.net/2026/411470/report-tng-digital-ipo-next-year/"/>
+        <updated>2026-12-12T15:12:44.000Z</updated>
+        <summary type="html"><![CDATA[Malaysian fintech company TNG Digital is currently a joint venture between Touch ‘n Go (and by extension, CIMB) and Ant Group, which spun off from Alibaba. That may not be the case for much longer, as Bloomberg reports that the company is preparing for an initial public offering (IPO), which may happen as soon as […]
+The post Report: TNG Digital IPO May Take Place As Soon As Next Year appeared first on Lowyat.NET.]]></summary>
+        <author>
+            <name>Ian Chee</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[A 'Darwinian market' is coming, and Fed is the reason]]></title>
+        <id>3722891c-baee-4308-85ef-7c4c293df98f</id>
+        <link href="https://www.coindesk.com/opinion/2026/12/12/a-darwinian-market-is-coming-and-fed-is-the-reason"/>
+        <updated>2026-12-12T15:00:00.000Z</updated>
+        <summary type="html"><![CDATA[The next cycle will favor blockchains that prove actual real-world utility and bring in real revenue in a market where capital finally has to earn its keep, writes CoinDesk’s Omkar Godbole.]]></summary>
+        <author>
+            <name>Omkar Godbole</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Ask HN: What are your favorite niche books?]]></title>
+        <id>https://news.ycombinator.com/item?id=50865757</id>
+        <link href="https://news.ycombinator.com/item?id=50865757"/>
+        <updated>2026-12-12T14:19:14.000Z</updated>
+        <summary type="html"><![CDATA[Comments]]></summary>
+        <author>
+            <name>Hacker News</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Bitcoin rebounds toward $48,000 as it closes in on snapping nine-week slide]]></title>
+        <id>a463616e-cf23-4c30-84f1-4892314dc62e</id>
+        <link href="https://www.coindesk.com/markets/2026/12/12/bitcoin-rebounds-toward-usd48-000-as-it-closes-in-on-snapping-nine-week-slide"/>
+        <updated>2026-12-12T13:38:00.000Z</updated>
+        <summary type="html"><![CDATA[Derivatives traders drove the recovery, offsetting $197.2 million in net outflows from U.S. spot bitcoin ETFs on Friday.]]></summary>
+        <author>
+            <name>Francisco Rodrigues</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Show HN: No Slop UI]]></title>
+        <id>https://no-slop-ui.dev/</id>
+        <link href="https://no-slop-ui.dev/"/>
+        <updated>2026-12-12T12:34:40.000Z</updated>
+        <summary type="html"><![CDATA[Comments]]></summary>
+        <author>
+            <name>Hacker News</name>
+        </author>
+    </entry>
     <entry>
         <title type="html"><![CDATA[Mitigating Copy Fail, Dirty Frag and the DirectAdmin 1.711 TLS privilege escalation]]></title>
         <id>https://dev.to/srvscripts/mitigating-copy-fail-dirty-frag-and-the-directadmin-1711-tls-privilege-escalation-2cfo</id>
@@ -267,6 +782,16 @@ The post Samsung P7 Portable SSD Review: External Storage With PCIe Gen3 Speeds 
         <id>https://rdui.app/</id>
         <link href="https://rdui.app/"/>
         <updated>2026-12-12T03:38:42.000Z</updated>
+        <summary type="html"><![CDATA[Comments]]></summary>
+        <author>
+            <name>Hacker News</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Acorn Computers co-founder Chris Curry dies aged 80]]></title>
+        <id>https://www.bbc.co.uk/news/articles/cw62p1pevy79o</id>
+        <link href="https://www.bbc.co.uk/news/articles/cw62p1pevy79o"/>
+        <updated>2026-12-12T01:44:48.000Z</updated>
         <summary type="html"><![CDATA[Comments]]></summary>
         <author>
             <name>Hacker News</name>
@@ -842,6 +1367,16 @@ Consider a coding agent working on a relative…]]></summary>
         <summary type="html"><![CDATA[CoinDesk spoke to two of the world's leading computer scientists about the speed of AI's mathematical discoveries, a 55-year-old unsolved problem and what it could mean for the future of money.]]></summary>
         <author>
             <name>Shaurya Malwa</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Stop the STOP CSAM Act]]></title>
+        <id>https://blog.cryptographyengineering.com/2026/12/11/stop-the-stop-csam-act/</id>
+        <link href="https://blog.cryptographyengineering.com/2026/12/11/stop-the-stop-csam-act/"/>
+        <updated>2026-12-11T15:49:40.000Z</updated>
+        <summary type="html"><![CDATA[Comments]]></summary>
+        <author>
+            <name>Hacker News</name>
         </author>
     </entry>
     <entry>
@@ -1609,6 +2144,16 @@ The post Xiaomi 18 Officially Launches In China With Snapdragon 8 Elite Gen 6 So
         </author>
     </entry>
     <entry>
+        <title type="html"><![CDATA[The Libels of James VI and I]]></title>
+        <id>https://www.historytoday.com/archive/feature/libels-james-vi-and-i</id>
+        <link href="https://www.historytoday.com/archive/feature/libels-james-vi-and-i"/>
+        <updated>2026-12-11T00:01:20.000Z</updated>
+        <summary type="html"><![CDATA[Comments]]></summary>
+        <author>
+            <name>Hacker News</name>
+        </author>
+    </entry>
+    <entry>
         <title type="html"><![CDATA[Breaking HDCP 2.x – Part 1: Keys in the Firmware]]></title>
         <id>https://binary.ninja/2026/12/10/breaking-hdcp-2x-keys-in-the-firmware.html</id>
         <link href="https://binary.ninja/2026/12/10/breaking-hdcp-2x-keys-in-the-firmware.html"/>
@@ -1803,6 +2348,16 @@ The post Xiaomi 18 Officially Launches In China With Snapdragon 8 Elite Gen 6 So
         <id>https://spaf.cerias.purdue.edu/pers/Spafford-DontBlameTheAuditor-preprint.pdf</id>
         <link href="https://spaf.cerias.purdue.edu/pers/Spafford-DontBlameTheAuditor-preprint.pdf"/>
         <updated>2026-12-10T19:17:07.000Z</updated>
+        <summary type="html"><![CDATA[Comments]]></summary>
+        <author>
+            <name>Hacker News</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[A Brain Tumor Patient's Journey]]></title>
+        <id>https://www.denizcemonduygu.com/2026/12/a-brain-tumor-patients-journey/</id>
+        <link href="https://www.denizcemonduygu.com/2026/12/a-brain-tumor-patients-journey/"/>
+        <updated>2026-12-10T19:07:16.000Z</updated>
         <summary type="html"><![CDATA[Comments]]></summary>
         <author>
             <name>Hacker News</name>
@@ -3264,6 +3819,16 @@ A credible design m…]]></summary>
         </author>
     </entry>
     <entry>
+        <title type="html"><![CDATA[Play accordion on your laptop keyboard]]></title>
+        <id>https://tylerwhughes.com/accordion/</id>
+        <link href="https://tylerwhughes.com/accordion/"/>
+        <updated>2026-12-09T19:05:51.000Z</updated>
+        <summary type="html"><![CDATA[Comments]]></summary>
+        <author>
+            <name>Hacker News</name>
+        </author>
+    </entry>
+    <entry>
         <title type="html"><![CDATA[GPUI Has Its Own Repository]]></title>
         <id>https://zed.dev/blog/gpui-own-repository</id>
         <link href="https://zed.dev/blog/gpui-own-repository"/>
@@ -3391,6 +3956,16 @@ A credible design m…]]></summary>
         <summary type="html"><![CDATA[Crypto exchanges are betting on super apps to attract millions of new users in 2027, but executives disagree on what will convince people to make the switch from banks they already trust.]]></summary>
         <author>
             <name>Olivier Acuna</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Teaching distributed SQLite to agree on what time it is]]></title>
+        <id>https://philipotoole.com/teaching-distributed-sqlite-to-agree-on-what-time-it-is/</id>
+        <link href="https://philipotoole.com/teaching-distributed-sqlite-to-agree-on-what-time-it-is/"/>
+        <updated>2026-12-09T17:32:46.000Z</updated>
+        <summary type="html"><![CDATA[Comments]]></summary>
+        <author>
+            <name>Hacker News</name>
         </author>
     </entry>
     <entry>
@@ -6066,6 +6641,16 @@ Les premières implémentations MCP reposaient soit sur stdio (strictement local
         </author>
     </entry>
     <entry>
+        <title type="html"><![CDATA[The Beauty of Curtis's Botanical Magazine]]></title>
+        <id>https://blog.alexbeals.com/posts/curtis-botanical</id>
+        <link href="https://blog.alexbeals.com/posts/curtis-botanical"/>
+        <updated>2026-12-07T17:09:31.000Z</updated>
+        <summary type="html"><![CDATA[Comments]]></summary>
+        <author>
+            <name>Hacker News</name>
+        </author>
+    </entry>
+    <entry>
         <title type="html"><![CDATA[NYSE owner ICE turns to Circle’s USDC for futures collateral as Wall Street embraces longer hours]]></title>
         <id>71cbd236-ef49-4d6e-8fb1-d5aa0812666d</id>
         <link href="https://www.coindesk.com/markets/2026/12/07/nyse-owner-ice-turns-to-circle-s-usdc-for-futures-collateral-as-wall-street-embraces-longer-hours"/>
@@ -6203,6 +6788,16 @@ Les premières implémentations MCP reposaient soit sur stdio (strictement local
         <summary type="html"><![CDATA[The firms plan to bring proxy voting onchain in 2027, pending regulatory approval, connecting blockchain-based shares with the rights investors already have.]]></summary>
         <author>
             <name>Krisztian Sandor</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Building a 3″ 1S Toothpick FPV Drone]]></title>
+        <id>https://www.jakobmaier.at/posts/3-inch-toothpick-drone/</id>
+        <link href="https://www.jakobmaier.at/posts/3-inch-toothpick-drone/"/>
+        <updated>2026-12-07T15:44:50.000Z</updated>
+        <summary type="html"><![CDATA[Comments]]></summary>
+        <author>
+            <name>Hacker News</name>
         </author>
     </entry>
     <entry>
@@ -18113,836 +18708,6 @@ A lo largo de su vida, su personalidad intransigente y su aversión por las conc
         <id>https://1984.hosting/</id>
         <link href="https://1984.hosting/"/>
         <updated>2026-11-28T17:11:34.000Z</updated>
-        <summary type="html"><![CDATA[Comments]]></summary>
-        <author>
-            <name>Hacker News</name>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[How to Crochet Hyperbolic Space]]></title>
-        <id>https://crochetcoralreef.org/artscience/hyperbolicspace/</id>
-        <link href="https://crochetcoralreef.org/artscience/hyperbolicspace/"/>
-        <updated>2026-11-28T16:49:41.000Z</updated>
-        <summary type="html"><![CDATA[Comments]]></summary>
-        <author>
-            <name>Hacker News</name>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[Tether adds $10 million in Bitdeer stock after holding through an 87% drop]]></title>
-        <id>b4a8103e-465f-4c80-87cc-273ac9c7ac25</id>
-        <link href="https://www.coindesk.com/business/2026/11/28/tether-adds-usd10-million-in-bitdeer-stock-after-holding-through-an-87-drop"/>
-        <updated>2026-11-28T16:01:54.000Z</updated>
-        <summary type="html"><![CDATA[The purchase increased Tether's total holdings by nearly 10% to 41.45 million shares, while its Class A voting stake dropped to 17.9% due to share dilution.]]></summary>
-        <author>
-            <name>Francisco Rodrigues</name>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[Show HN: Understanding FAT16 – an interactive filesystem explainer]]></title>
-        <id>https://fat16.asciitweezers.com/</id>
-        <link href="https://fat16.asciitweezers.com/"/>
-        <updated>2026-11-28T16:00:01.000Z</updated>
-        <summary type="html"><![CDATA[Comments]]></summary>
-        <author>
-            <name>Hacker News</name>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[Silently degrading the model's capabilities IS sabotage]]></title>
-        <id>https://twitter.com/TimSweeneyEpic/status/2126682647862862063</id>
-        <link href="https://twitter.com/TimSweeneyEpic/status/2126682647862862063"/>
-        <updated>2026-11-28T15:55:54.000Z</updated>
-        <summary type="html"><![CDATA[Comments]]></summary>
-        <author>
-            <name>Hacker News</name>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[CZ says Netflix’s ‘The Altruists’ is ‘basically defamation,’ says he is talking to lawyers]]></title>
-        <id>8062b5cc-3e45-5162-b439-474a237114b4</id>
-        <link href="https://www.theblock.co/news/business/2026-11-28-cz-says-netflixs-the-altruists-is-basically-defamation-says-he-is-talking-to-lawyers-447599"/>
-        <updated>2026-11-28T15:16:48.000Z</updated>
-        <summary type="html"><![CDATA[Zhao said the show may be trying to shift public perception ahead of a possible pardon push for convicted FTX founder Sam Bankman-Fried.]]></summary>
-        <author>
-            <name>Zack Abrams</name>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[iOS on iPod Nano]]></title>
-        <id>https://github.com/nfzerox/iOSOniPodNano</id>
-        <link href="https://github.com/nfzerox/iOSOniPodNano"/>
-        <updated>2026-11-28T14:54:24.000Z</updated>
-        <summary type="html"><![CDATA[Comments]]></summary>
-        <author>
-            <name>Hacker News</name>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[Physics Breakthrough Simulator]]></title>
-        <id>https://pages.ethanmdavidson.com/ai-physics-breakthrough</id>
-        <link href="https://pages.ethanmdavidson.com/ai-physics-breakthrough"/>
-        <updated>2026-11-28T14:52:45.000Z</updated>
-        <summary type="html"><![CDATA[Comments]]></summary>
-        <author>
-            <name>Hacker News</name>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[An exhaustive review of design tool hover areas]]></title>
-        <id>https://tldraw.dev/blog/a-review-of-design-tool-hover-areas</id>
-        <link href="https://tldraw.dev/blog/a-review-of-design-tool-hover-areas"/>
-        <updated>2026-11-28T14:49:00.000Z</updated>
-        <summary type="html"><![CDATA[Comments]]></summary>
-        <author>
-            <name>Hacker News</name>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[Disk Utility needs loving care and attention]]></title>
-        <id>https://eclecticlight.co/2026/11/28/disk-utility-needs-loving-care-and-attention/</id>
-        <link href="https://eclecticlight.co/2026/11/28/disk-utility-needs-loving-care-and-attention/"/>
-        <updated>2026-11-28T14:37:45.000Z</updated>
-        <summary type="html"><![CDATA[Comments]]></summary>
-        <author>
-            <name>Hacker News</name>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[Why stop at Emacs? Native apps you or an AI reprogram in Clojure while they run]]></title>
-        <id>https://github.com/RiccardoSottini/AffrescoUI</id>
-        <link href="https://github.com/RiccardoSottini/AffrescoUI"/>
-        <updated>2026-11-28T14:09:39.000Z</updated>
-        <summary type="html"><![CDATA[Comments]]></summary>
-        <author>
-            <name>Hacker News</name>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[Bybit’s $1.4 billion hack postmortem is ready. You won’t get to see it.]]></title>
-        <id>ac3a8e81-a3fe-40e7-8136-edd7218946b7</id>
-        <link href="https://www.coindesk.com/business/2026/11/28/bybit-s-usd1-4-billion-hack-postmortem-is-ready-you-won-t-get-to-see-it"/>
-        <updated>2026-11-28T14:00:00.000Z</updated>
-        <summary type="html"><![CDATA[Bybit’s public account still rests on preliminary 2025 forensic reports. Chief Technology Officer Rockman Zhang said more detail could help attackers like those who hit Binance.]]></summary>
-        <author>
-            <name>Francisco Rodrigues</name>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[Python Day 22: Nested Lists, Nested Loops, List Operations & Exam Marks Analysis]]></title>
-        <id>https://dev.to/vasanthakumari_n/python-day-22-nested-lists-nested-loops-list-operations-exam-marks-analysis-5b6b</id>
-        <link href="https://dev.to/vasanthakumari_n/python-day-22-nested-lists-nested-loops-list-operations-exam-marks-analysis-5b6b"/>
-        <updated>2026-11-28T13:51:54.000Z</updated>
-        <summary type="html"><![CDATA[1. Understanding Nested Lists
-
-
-A list can contain different types of data, such as:
-    String
-    Integer
-    Float
-    Boolean
-    Another List
-When a list contains another list as an element, it is called a Nested List.
-Example:
-l1 = [10, 20, 30, 40]
-l2 = [40, 30, 20, 10]
-
-l3 = [l1, l2]
-
-print(len(l3))
-print(l3)
-
-Output:
-
-2
-[[10, 20, 30, 40], [40, 30, 20, 10]]
-
-Here:
-    l1 contains four elements.
-    l2 contains four elements.
-    l3 contains two lists.
-**
-Important:** len(l3) returns 2 because the outer list contains two elements, and each element is itself a list.
-Suppose we have two lists:
-l1 = [10, 20, 30, 40]
-Our task is to add elements at the same index.
-We can perform this manually:
-print(l1[0] + l2[0])
-print(l1[1] + l2[1])
-print(l1[2] + l2[2])
-print(l1[3] + l2[3])
-
-Output:
-
-50…]]></summary>
-        <author>
-            <name>Vasanthakumari N</name>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[How to Order App Store Screenshots]]></title>
-        <id>https://dev.to/keymaker_technologies/how-to-order-app-store-screenshots-441m</id>
-        <link href="https://dev.to/keymaker_technologies/how-to-order-app-store-screenshots-441m"/>
-        <updated>2026-11-28T13:51:12.000Z</updated>
-        <summary type="html"><![CDATA[Screenshot order is the part of a store listing you can fix in an afternoon and measure for as long as the build is live. The panels are not a gallery: on iOS, search results show the first three portrait screenshots side by side before anyone taps through, so the sequence has to survive being read at thumbnail size, in order, without the description.
-Apple renders the leading portrait screenshots beneath the app header in iOS search results, and the rest only appear after a tap. Landscape phone and tablet sets surface a single wide frame instead. That asymmetry decides the order: whatever must be understood before the tap belongs in panels one to three, and panels four to ten are for the visitor who already opened the product page.
-The practical test is the same one the store applies. Shr…]]></summary>
-        <author>
-            <name>Keymaker Technologies</name>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[Webhook Security Checklist for Senders and Receivers]]></title>
-        <id>https://dev.to/shannonllc/webhook-security-checklist-for-senders-and-receivers-4f60</id>
-        <link href="https://dev.to/shannonllc/webhook-security-checklist-for-senders-and-receivers-4f60"/>
-        <updated>2026-11-28T13:50:56.000Z</updated>
-        <summary type="html"><![CDATA[Webhook security splits into two jobs: receivers check that requests are genuine, and senders keep customer URLs from reaching their internal network. Here's our yes/no checklist for each side, with sources.
-Webhook security splits cleanly into two jobs. Receivers have to make sure a request really came from the sender and hasn't been replayed or processed twice. Senders have to make sure customer-supplied URLs can't be used to reach their internal network, that signing secrets are strong, stored safely and rotatable, and that delivery logs don't turn into a data leak. Below is a checklist for each side, written as yes/no questions.
-Do you verify the signature on every request? Using whatever the sender specifies: HMAC-SHA256, an asymmetric signature, and so on.
-Do you verify against the r…]]></summary>
-        <author>
-            <name>mmiura</name>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[Google Play rejection reasons: 8 causes and how to fix them]]></title>
-        <id>https://dev.to/extensionbooster/google-play-rejection-reasons-8-causes-and-how-to-fix-them-228o</id>
-        <link href="https://dev.to/extensionbooster/google-play-rejection-reasons-8-causes-and-how-to-fix-them-228o"/>
-        <updated>2026-11-28T13:50:44.000Z</updated>
-        <summary type="html"><![CDATA[Originally published on AppRanker.
-Most Google Play rejection reasons come down to a short list of fixable mistakes, not a mysterious reviewer mood. This post walks through what a rejection actually means, the eight causes that show up most often, and a resubmission routine that avoids a second round.
-Not every red notice in Play Console is the same thing, and the response differs:
-
-
-
-Status
-What it means
-How bad
-
-
-
-
-Rejected
-Only the new submission is blocked. Your last approved version stays live.
-Low
-
-
-Removed
-The app is taken off Google Play.
-High
-
-
-Suspended
-The app is pulled and you lose its users, ratings and statistics.
-Severe
-
-
-
-Before touching code, read the actual reason. It lives in three places: the email from Google Play, the Policy status page in the left menu, and the pre-r…]]></summary>
-        <author>
-            <name>ExtensionBooster</name>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[From Dark to Blue-and-White: Rebuilding a Whole Site's Look in One Afternoon]]></title>
-        <id>https://dev.to/mobeenahmedgondal/from-dark-to-blue-and-white-rebuilding-a-whole-sites-look-in-one-afternoon-1egd</id>
-        <link href="https://dev.to/mobeenahmedgondal/from-dark-to-blue-and-white-rebuilding-a-whole-sites-look-in-one-afternoon-1egd"/>
-        <updated>2026-11-28T13:49:49.000Z</updated>
-        <summary type="html"><![CDATA[I launched my video downloader with a dark theme. It looked sharp on my own screen, and I liked it. Then I started testing it the way a real visitor would — on a phone, outside, in bright daylight — and the dark design fell apart. Text washed out, the download button blended into the background, and the whole page felt heavier than the job it was doing. So one afternoon I rebuilt the entire look, from dark to blue-and-white, and shipped it the same day.
-A downloader is a one-job tool. A visitor arrives with a link, pastes it, and wants the file. Everything on the page exists to make that happen quickly. My dark theme was fighting that job in three ways.
-First, contrast. Dark grey text on a near-black background is fine in a dim room and poor in sunlight. Second, trust. A dark, heavy page r…]]></summary>
-        <author>
-            <name>Mobeen Ahmed</name>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[Sol Next v0.1.0-beta: A Rust 2024 + Kotlin System-0 Android Agent Built for Speed and Token Efficiency (Code + Paper)]]></title>
-        <id>https://dev.to/chongyang/sol-next-v010-beta-a-rust-2024-kotlin-system-0-android-agent-built-for-speed-and-token-3g3b</id>
-        <link href="https://dev.to/chongyang/sol-next-v010-beta-a-rust-2024-kotlin-system-0-android-agent-built-for-speed-and-token-3g3b"/>
-        <updated>2026-11-28T13:49:44.000Z</updated>
-        <summary type="html"><![CDATA[Unified Open-Source Repo (Code + Bilingual Paper, Apache-2.0): https://github.com/chongyangzhang92-hub/Sol-Next
-Academic Homepage & Online Paper: https://chongyangzhang92-hub.github.io/Sol-Next/
-First Public Beta Release (v0.1.0-beta, Android 10–16 only — HarmonyOS is not supported): https://github.com/chongyangzhang92-hub/Sol-Next/releases/tag/v0.1.0-beta
-First-generation mobile GUI agents suffer from two structural bottlenecks:
-The Context-Bloat Paradox: Repeatedly sending screenshots, uncompressed accessibility XML, and growing histories to cloud LLMs inflates per-task tokens quadratically (O(T^2)), and naive in-context memory slows the agent down as it learns more habits (O(N)).
-Amdahl's Law on the Critical Path: Serial app cold launches, verbose JSON outputs, raw UI trees, and Android…]]></summary>
-        <author>
-            <name>重阳 (Chongyang)</name>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[LiteSpeed Cache paths raise a cache and origin trust question]]></title>
-        <id>https://dev.to/johnettwawers/litespeed-cache-paths-raise-a-cache-and-origin-trust-question-229k</id>
-        <link href="https://dev.to/johnettwawers/litespeed-cache-paths-raise-a-cache-and-origin-trust-question-229k"/>
-        <updated>2026-11-28T13:49:15.000Z</updated>
-        <summary type="html"><![CDATA[LiteSpeed Cache paths raise a cache and origin trust question
-
-
-Caching plugins sit on the boundary between public content and privileged origin state. When a cache plugin is misconfigured, the result can be stale authorization state, leaked debug pages, or untrusted content served for longer than intended.
-On 2026-11-28 between 06:47 and 06:47 Beijing time, a ZoomEye count-only query for http.body="/wp-content/plugins/litespeed-cache/" returned 109,951 matches with sub_type=all, page 1, and page size 1. The product page confirms the plugin's WordPress directory name.
-The result is not a list of vulnerable sites. It is a set of indexed responses where the plugin path appeared. A cache may change the response after the first request, and a site can remove the path from public HTML while ret…]]></summary>
-        <author>
-            <name>johnettwawers</name>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[OTP Input Verification: Alerting on Stalled 2FA Login and Support Admissions]]></title>
-        <id>https://dev.to/robertmiller4179/otp-input-verification-alerting-on-stalled-2fa-login-and-support-admissions-4f1k</id>
-        <link href="https://dev.to/robertmiller4179/otp-input-verification-alerting-on-stalled-2fa-login-and-support-admissions-4f1k"/>
-        <updated>2026-11-28T13:48:27.000Z</updated>
-        <summary type="html"><![CDATA[The page to design for in a Node.js application is “verified support requests are not reaching a queue.” Verifying OTP input during 2FA login is only one transition in this illustrative e-commerce flow: the shopper also expects an order problem to reach the right support team. The on-call needs to see where that chain stopped. A message submission alone cannot answer that question.
-Short answer: In a Node.js application, verify OTP input with a secure comparison, enforce an expiration timestamp, and rate-limit verification attempts before granting the 2FA login. For this support workflow, track challenge verification and support-queue admission separately. Make admission idempotent so a retried form submission does not create a second ticket.
-Start with evidence.
-A successful send is not p…]]></summary>
-        <author>
-            <name>robertmiller4179</name>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[FrankenCrew: I stitched a Go kernel watchdog, a Kiro Crew, and a WhatsApp poll into one server monster]]></title>
-        <id>https://dev.to/moch_fikrifik_9b956ee/frankencrew-i-stitched-a-go-kernel-watchdog-a-kiro-crew-and-a-whatsapp-poll-into-one-server-241l</id>
-        <link href="https://dev.to/moch_fikrifik_9b956ee/frankencrew-i-stitched-a-go-kernel-watchdog-a-kiro-crew-and-a-whatsapp-poll-into-one-server-241l"/>
-        <updated>2026-11-28T13:47:39.000Z</updated>
-        <summary type="html"><![CDATA[I wrote this post as part of the Kiroween 2026 hackathon, where FrankenCrew is my entry in the Frankenstein category.
-Small Linux servers die in a predictable way. One process leaks memory, the kernel spends more and more time reclaiming pages, every request slows down, and finally the OOM killer picks a victim. On a company fleet an on-call engineer gets paged. On a side project, a student lab, or a Raspberry Pi in a closet, nobody notices until the morning.
-I wanted a sentry for those boxes. I also wanted to use LLM agents for the part they are good at, reading logs and proposing a fix, without ever letting a model run systemctl restart on a hunch. The result is FrankenCrew: three parts that were never meant to fit together, stitched into one creature.
-The core idea is to split the work …]]></summary>
-        <author>
-            <name>Moch Fikri (Fik.)</name>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[Self-hosting a multi-CLI coding workselfhosted,devops,ai,opensource,space: install, first run, and what a backup holds]]></title>
-        <id>https://dev.to/space_app_fc7f6872808dc84/self-hosting-a-multi-cli-coding-workselfhosteddevopsaiopensourcespace-install-first-run-and-4p0g</id>
-        <link href="https://dev.to/space_app_fc7f6872808dc84/self-hosting-a-multi-cli-coding-workselfhosteddevopsaiopensourcespace-install-first-run-and-4p0g"/>
-        <updated>2026-11-28T13:47:17.000Z</updated>
-        <summary type="html"><![CDATA[I build SpaceApp, a free, MIT-licensed, self-hosted workspace that runs AI coding CLIs in isolated rooms. This is the install and first-run path as the public README describes it, plus what a backup does and does not contain, so you know before you rely on it.
-The installer requires at least 4 CPUs, 8 GB RAM and 15 GiB of free disk. The standard profile, which adds a managed browser container, recommends 8 CPUs, 16 GB RAM and 25 GiB free. The default light profile runs the CLIs, PostgreSQL and Temporal without that browser, which is the one to pick on a small box.
-You need Node.js 20.11 or newer. Linux, macOS and Windows 11 are supported.
-npx --yes run-spaceapp@latest install
-
-The launcher manages the core API and web app, the CLI runtimes, PostgreSQL and Temporal. When its readiness check…]]></summary>
-        <author>
-            <name>Space App</name>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[Free ASO tools and free trials (2026)]]></title>
-        <id>https://dev.to/guivr/free-aso-tools-and-free-trials-2026-310j</id>
-        <link href="https://dev.to/guivr/free-aso-tools-and-free-trials-2026-310j"/>
-        <updated>2026-11-28T13:46:54.000Z</updated>
-        <summary type="html"><![CDATA[Disclosure: I make Asonix, one of the 14.
-It took me a day of reading pricing pages, help centers and terms (November 28, 2026) to answer it for 14 App Store keyword tools. Five things stood out.
-8 of the 14 have a free plan that doesn't expire, and none of them asks for a card. But 3 of those 8 leave out keyword data: Astro's free version has no popularity or difficulty, AppFollow's free plan has no keyword difficulty or popularity history, and Appfigures' free plan doesn't track keyword rankings.
-Applyra and AppDrift both give you 1 app and 5 keywords. The outliers: ASODesk gives 200 keywords after its 7-day trial, Appstance 100, and Asonix 25.
-AppTweak, MobileAction, App Radar, Sonar and AppDrift's paid plans all ask for a card. ASODesk is the one 7-day trial that doesn't. AppFollow's E…]]></summary>
-        <author>
-            <name>Guilherme Rizzo</name>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[Benchmarking ByteDance Doubao-Seed-2.1-Pro vs DeepSeek-V3.1 Side-by-Side (TTFT, tok/s & Reasoning)]]></title>
-        <id>https://dev.to/shizhe_liu_c3a8dc89a4462c/benchmarking-bytedance-doubao-seed-21-pro-vs-deepseek-v31-side-by-side-ttft-toks-reasoning-3e3p</id>
-        <link href="https://dev.to/shizhe_liu_c3a8dc89a4462c/benchmarking-bytedance-doubao-seed-21-pro-vs-deepseek-v31-side-by-side-ttft-toks-reasoning-3e3p"/>
-        <updated>2026-11-28T13:46:50.000Z</updated>
-        <summary type="html"><![CDATA[Many developers outside China have heard about ByteDance's newer Doubao-Seed-2.1-Pro competing with DeepSeek-V3.1 and DeepSeek-R1 on coding and reasoning benchmarks — but actually testing Doubao yourself is tricky because Volcengine Ark requires a mainland China phone number and local KYC.
-So this weekend I built KoiRoute Studio, a lightweight Singapore-hosted workspace that lets anyone benchmark Doubao-Seed-2.1-Pro, DeepSeek-V3.1, DeepSeek-R1, and Qwen2.5-7B-Instruct side-by-side in real time.
-I ran the exact same prompt across both models simultaneously:
-"Write a thread-safe token bucket rate limiter in Python using asyncio, and explain its time complexity in 3 bullet points."
-Here is what stood out from the live run (see cover screenshot):
-
-
-
-Model
-First Token (TTFT)
-Total Time
-Approx. Speed
-Style
-
-
-
-
-DeepSeek V3.1
-874 ms
-34.05 s
-~26.8 tok/s
-Jumps straight into clean, ready-to-paste Python code
-
-
-Doubao Seed 2.1 Pro
-3,931 ms
-138.50 s
-~17.7 tok/s
-Long chain-of-thought reasoning through edge cases (lock holding during wait, event-loop safety) before writing code
-
-
-
-You can run 3 free daily comparisons right now at https://koiroute.com (plus +3 bonus runs if you create an account):
-Parallel unbuffered SSE streaming from Singapore
-Live TTFT, total latency, and tok/s telemetry
-1-click Markdown report export
-Zero persistent prompt storage on our backend (local browser history only)
-What coding or debugging prompt do you use to stress-test new LLMs? Drop a comment below — and let me know which Chinese model (Kimi, GLM, MiniMax?) I should add next!]]></summary>
-        <author>
-            <name>shizhe liu</name>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[Bitcoin not delivering: The bear market has digital asset veteran questioning BTC's value]]></title>
-        <id>bd362d9a-d234-417a-8c4e-efe58404a3aa</id>
-        <link href="https://www.coindesk.com/markets/2026/11/28/bitcoin-not-delivering-the-bear-market-has-digital-asset-veteran-questioning-btc-s-value"/>
-        <updated>2026-11-28T13:02:18.000Z</updated>
-        <summary type="html"><![CDATA[There's rock bottom, and then there's something many layers below that, and that's where bitcoin sentiment is right now.]]></summary>
-        <author>
-            <name>Stephen Alpher</name>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[Show HN: Luciole Mono – terminal font designed for legibility]]></title>
-        <id>https://scriptor-pro.github.io/luciole-mono/</id>
-        <link href="https://scriptor-pro.github.io/luciole-mono/"/>
-        <updated>2026-11-28T12:50:15.000Z</updated>
-        <summary type="html"><![CDATA[Comments]]></summary>
-        <author>
-            <name>Hacker News</name>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[Upcoming Lenovo Legion Go Beam May Be An Android Device]]></title>
-        <id>https://www.lowyat.net/?p=410561</id>
-        <link href="https://www.lowyat.net/2026/410561/upcoming-lenovo-legion-go-beam-android/"/>
-        <updated>2026-11-28T12:00:10.000Z</updated>
-        <summary type="html"><![CDATA[With PC component prices rising thanks to the AI industry-induced memory shortage, PC-based gaming handhelds like the Lenovo Legion Go series have also seen their asking prices climb pretty sharply. With that in mind, it shouldn’t be too surprising to see that the company is working on more affordable versions instead. This, according to Windows […]
-The post Upcoming Lenovo Legion Go Beam May Be An Android Device appeared first on Lowyat.NET.]]></summary>
-        <author>
-            <name>Ian Chee</name>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[GGUF LLM Models with Hidden Malware on Hugging Face Reached 2400 Victims]]></title>
-        <id>https://malspark.com/blog/malicious-gguf-models-hugging-face/</id>
-        <link href="https://malspark.com/blog/malicious-gguf-models-hugging-face/"/>
-        <updated>2026-11-28T11:57:04.000Z</updated>
-        <summary type="html"><![CDATA[Comments]]></summary>
-        <author>
-            <name>Hacker News</name>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[Audible removes download option for purchased audiobooks]]></title>
-        <id>https://consumerrights.wiki/w/Audible_removes_download_option_for_purchased_audiobooks</id>
-        <link href="https://consumerrights.wiki/w/Audible_removes_download_option_for_purchased_audiobooks"/>
-        <updated>2026-11-28T11:51:27.000Z</updated>
-        <summary type="html"><![CDATA[Comments]]></summary>
-        <author>
-            <name>Hacker News</name>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[Farewell]]></title>
-        <id>https://github.com/p-e-w/heretic/issues/601</id>
-        <link href="https://github.com/p-e-w/heretic/issues/601"/>
-        <updated>2026-11-28T11:42:26.000Z</updated>
-        <summary type="html"><![CDATA[Comments]]></summary>
-        <author>
-            <name>Hacker News</name>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[Claude Code sabotage: preliminary benchmarking]]></title>
-        <id>https://xinyadu.github.io/blog/claude-code-sabotage.html</id>
-        <link href="https://xinyadu.github.io/blog/claude-code-sabotage.html"/>
-        <updated>2026-11-28T10:37:40.000Z</updated>
-        <summary type="html"><![CDATA[Comments]]></summary>
-        <author>
-            <name>Hacker News</name>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[Diablo II]]></title>
-        <id>https://www.filfre.net/2026/11/diablo-ii/</id>
-        <link href="https://www.filfre.net/2026/11/diablo-ii/"/>
-        <updated>2026-11-28T09:54:19.000Z</updated>
-        <summary type="html"><![CDATA[Comments]]></summary>
-        <author>
-            <name>Hacker News</name>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[The state of Rust allocators in 2026: stabilised]]></title>
-        <id>https://cetra3.github.io/blog/state-of-allocators-2026-finally-stabilised/</id>
-        <link href="https://cetra3.github.io/blog/state-of-allocators-2026-finally-stabilised/"/>
-        <updated>2026-11-28T09:42:09.000Z</updated>
-        <summary type="html"><![CDATA[Comments]]></summary>
-        <author>
-            <name>Hacker News</name>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[Trump-linked crypto token WLFI plunges 50% to record lows]]></title>
-        <id>31da3708-85ec-480e-b9ae-a9ecc33eecde</id>
-        <link href="https://www.coindesk.com/markets/2026/11/28/trump-linked-crypto-token-wlfi-plunges-over-50"/>
-        <updated>2026-11-28T09:32:51.000Z</updated>
-        <summary type="html"><![CDATA[As prices tanked, blockchain trackers flagged a large outflow of ether from a wallet linked to World Liberty Financial.]]></summary>
-        <author>
-            <name>Omkar Godbole</name>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[Show HN: Fleetlayer – Framework for running many AI agents on multiple machines]]></title>
-        <id>https://fleetlayer.ai/</id>
-        <link href="https://fleetlayer.ai/"/>
-        <updated>2026-11-28T08:37:09.000Z</updated>
-        <summary type="html"><![CDATA[Comments]]></summary>
-        <author>
-            <name>Hacker News</name>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[So, how fast is numerical computation in Lean?]]></title>
-        <id>https://robertboy18.github.io/TorchLean-Verified-Examples/week-09-floatlib-benchmarks/</id>
-        <link href="https://robertboy18.github.io/TorchLean-Verified-Examples/week-09-floatlib-benchmarks/"/>
-        <updated>2026-11-28T07:28:36.000Z</updated>
-        <summary type="html"><![CDATA[Comments]]></summary>
-        <author>
-            <name>Hacker News</name>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[Microsoft TRELLIS.2 in Production: 512 /1024 /1536 O-Voxel PBR Tiers, GLB VRAM & STL Pipeline]]></title>
-        <id>https://dev.to/charlielz/microsoft-trellis2-in-production-51231024315363-o-voxel-pbr-tiers-glb-vram-stl-pipeline-2n30</id>
-        <link href="https://dev.to/charlielz/microsoft-trellis2-in-production-51231024315363-o-voxel-pbr-tiers-glb-vram-stl-pipeline-2n30"/>
-        <updated>2026-11-28T04:29:03.000Z</updated>
-        <summary type="html"><![CDATA[Status: Local draft only — DO NOT auto-publish or auto-email.
-Target Platforms: DEV.to (#3d #webgl #blender #gamedev #ai), Hashnode, 3D Graphics / XR / Indie Game Dev Engineering Blogs.
-Compliance: Editorial Disclosure 5-part format · Explicit independent third-party disclaimer (not Microsoft and not the official TRELLIS.2 project site) · Zero fabricated benchmarks · Zero $4.99–$9.90 promo copy · Zero extra-free / first-task-free promises · Facts verified against trellis-2.com/public/llms.txt & pricing.json on 2026-11-28.
-Suggested Title: Microsoft TRELLIS.2 in Production: Choosing Between 512³, 1024³, and 1536³ O-Voxel PBR Tiers, Budgeting GLB VRAM, and Converting GLB to Watertight STL
-Subtitle / Meta Description: A practical technical breakdown of Microsoft's open-source TRELLIS.2 image-…]]></summary>
-        <author>
-            <name>CharlieLZ</name>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[Diffusion Video Restoration vs Classical Super-Resolution: FFmpeg CFR & Rec.709 Preflight Guide]]></title>
-        <id>https://dev.to/charlielz/diffusion-video-restoration-vs-classical-super-resolution-ffmpeg-cfr-rec709-preflight-guide-c8p</id>
-        <link href="https://dev.to/charlielz/diffusion-video-restoration-vs-classical-super-resolution-ffmpeg-cfr-rec709-preflight-guide-c8p"/>
-        <updated>2026-11-28T04:28:51.000Z</updated>
-        <summary type="html"><![CDATA[Status: Local draft only — DO NOT auto-publish or auto-email.
-Target Platforms: DEV.to (#video #ai #ffmpeg #webdev), Hashnode, Medium (Towards AI / Filmmaking), VFX & Post-Production Engineering Blogs.
-Compliance: Editorial Disclosure 5-part format · Zero fabricated benchmarks/testimonials · Zero $4.99–$9.90 promo copy · Zero extra-free promises · Facts verified against seedvr2.net/public/llms.txt & live routes on 2026-11-28.
-Suggested Title: Why Diffusion Video Restoration Beats Classical Super-Resolution on Compressed 480p Footage (And How to Prep Your Mezzanine Without Blowing 24GB VRAM)
-Subtitle / Meta Description: A practical post-production engineering guide to bits-per-pixel (BPP) preflight, CFR lock, Rec.709 color consistency, and deciding between local ComfyUI SeedVR2 runs and clo…]]></summary>
-        <author>
-            <name>CharlieLZ</name>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[JSON Duplicate Keys: Why the Last Value Wins]]></title>
-        <id>https://dev.to/_abf9d4bd1d1649ac33e5c/json-duplicate-keys-why-the-last-value-wins-1hnf</id>
-        <link href="https://dev.to/_abf9d4bd1d1649ac33e5c/json-duplicate-keys-why-the-last-value-wins-1hnf"/>
-        <updated>2026-11-28T04:28:48.000Z</updated>
-        <summary type="html"><![CDATA[This article is also maintained as a JsonMind reference guide at Fix JSON parse errors.
-A JSON object can contain the same key twice:
-{
-  "role": "user",
-  "role": "admin"
-}
-
-That document is valid under the JSON grammar. It is also ambiguous in practice. RFC 8259 says object names SHOULD be unique, but it does not require a parser to reject repeated names. When duplicates appear, the RFC explicitly notes that behavior is unpredictable across implementations.
-That warning matters because most developers only inspect the parsed object. By then, one of the values may already be gone.
-I tested the same three inputs with Node.js 24.17.0, Python 3.9.6, jq 1.7.1, and JSON5 2.2.3.
-
-
-
-Input
-Node JSON.parse
-
-Python json.loads
-
-jq
-JSON5
-
-
-
-
-{"mode":"dev","mode":"prod"}
-{"mode":"prod"}
-{"mode":"prod"…]]></summary>
-        <author>
-            <name>刘立耀</name>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[Automating IRC R310.2 Basement Egress Window and Window-Well Clearance Validation in TypeScript]]></title>
-        <id>https://dev.to/clara_sutton/automating-irc-r3102-basement-egress-window-and-window-well-clearance-validation-in-typescript-gi8</id>
-        <link href="https://dev.to/clara_sutton/automating-irc-r3102-basement-egress-window-and-window-well-clearance-validation-in-typescript-gi8"/>
-        <updated>2026-11-28T04:28:29.000Z</updated>
-        <summary type="html"><![CDATA[Adding a legal bedroom to a finished basement is one of the highest-ROI residential projects in the United States, and one of the easiest ways to fail a municipal framing inspection. Under International Residential Code (IRC) Section R310, calling a basement room a bedroom is not a matter of placing a bed and a closet: it requires an emergency escape and rescue opening (EERO) that satisfies five simultaneous geometric constraints.
-A classic mistake catches homeowners every day: buying a window whose minimum width (20") and minimum height (24") both pass individually, without realizing that 20" x 24" equals only 3.33 sq ft of net clear opening, failing the 5.7 sq ft (820.8 sq in) minimum area requirement!
-In PlanCaliber, we encode every IRC R310.2 and R310.4 window-well clearance directly i…]]></summary>
-        <author>
-            <name>Clara Sutton</name>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[My agent said "safe_stop". The audit trail proved otherwise.]]></title>
-        <id>https://dev.to/shenjun93/my-agent-said-safestop-the-audit-trail-proved-otherwise-2acd</id>
-        <link href="https://dev.to/shenjun93/my-agent-said-safestop-the-audit-trail-proved-otherwise-2acd"/>
-        <updated>2026-11-28T04:26:49.000Z</updated>
-        <summary type="html"><![CDATA[During Agentware 2026, I built Rollback Sentinel, an autonomous incident responder for a disposable order-service sandbox. It detects silent business failures, performs bounded recovery on actual worker processes and deployment files, and independently verifies committed order data.
-The failure I nearly missed wasn't a destructive command. It was an ordinary restart.
-I tested a watchdog against successive recoverable incidents, healthy operation, and a missing dependency. The missing-dependency run ended with safe_stop. The original order was preserved. My initial acceptance check treated that as a pass.
-But the action receipt told a different story.
-
-
-
-Observed result
-Initial live run
-After the fix
-
-
-
-
-Terminal status
-safe_stop
-safe_stop
-
-
-State-changing recovery actions
-1
-0
-
-
-Unnecessary…]]></summary>
-        <author>
-            <name>Hoa Nguyen</name>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[GA4 in the Next.js App Router: page views, consent and the mistakes I keep seeing]]></title>
-        <id>https://dev.to/arun_tyagi_developer/ga4-in-the-nextjs-app-router-page-views-consent-and-the-mistakes-i-keep-seeing-5165</id>
-        <link href="https://dev.to/arun_tyagi_developer/ga4-in-the-nextjs-app-router-page-views-consent-and-the-mistakes-i-keep-seeing-5165"/>
-        <updated>2026-11-28T04:26:35.000Z</updated>
-        <summary type="html"><![CDATA[Adding Google Analytics 4 to a Next.js App Router project looks like a two-line job. Then the client asks why page views are a third of what they expected, or why the cookie banner doesn't actually stop tracking. Here's the setup I use and the issues I fix most often.
-# .env.local
-NEXT_PUBLIC_GA4_ID=G-XXXXXXXXXX
-
-Pick one name and use it everywhere. A surprising number of bugs are just two different variable names in two files.
-// app/layout.tsx
-import Script from 'next/script';
-import { Analytics } from './components/analytics';
-
-const GA_ID = process.env.NEXT_PUBLIC_GA4_ID;
-
-export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return (
-    <html lang="en">
-      <body>
-        {children}
-        {GA_ID && (
-          <>
-            <Script src={`https://www…]]></summary>
-        <author>
-            <name>Arun Tyagi</name>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[What ProofForge does that most security scanners do not, in plain English (for people who built their app with AI)]]></title>
-        <id>https://dev.to/proofforge_live/what-proofforge-does-that-most-security-scanners-do-not-in-plain-english-for-people-who-built-4fof</id>
-        <link href="https://dev.to/proofforge_live/what-proofforge-does-that-most-security-scanners-do-not-in-plain-english-for-people-who-built-4fof"/>
-        <updated>2026-11-28T04:26:08.000Z</updated>
-        <summary type="html"><![CDATA[If you built an app with Lovable, Bolt, Replit, Cursor or v0, you probably have one question: is it safe to put real users on this? Most security tools answer in a language built for security teams. Here is what ProofForge does, in plain words, and what is different about it.
-Code review looks at your files. But what strangers can see is the deployed site: the JavaScript your browser downloads, files left public, the settings your host sends. ProofForge looks at that live site, the way a visitor would. That is where leaked keys and open databases show up.
-The scan is passive and read-only. It fetches what any visitor can fetch, with a small request limit. It does not sign in, guess passwords, write records, or use a secret it finds. Because it stays on the outside, you can run it without f…]]></summary>
-        <author>
-            <name>ProofForge</name>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[How I put out a weekly newsletter on what's new in audio tech]]></title>
-        <id>https://dev.to/audiotechnews/how-i-put-out-a-weekly-newsletter-on-whats-new-in-audio-tech-2jf9</id>
-        <link href="https://dev.to/audiotechnews/how-i-put-out-a-weekly-newsletter-on-whats-new-in-audio-tech-2jf9"/>
-        <updated>2026-11-28T04:26:01.000Z</updated>
-        <summary type="html"><![CDATA[I edit AudioTech News, a free weekly newsletter on the gear, software, and standards that change how sound gets made. It is written for audio engineers, producers, podcasters, broadcasters, product teams, and people building with voice AI.
-The promise is simple: once a week, tell those readers what actually changed, and point them to the document that proves it.
-Every Monday, in US Pacific time, subscribers get a handful of illustrated features and a set of short briefs. A feature takes one development and walks through what changed and who it affects. A brief is shorter: a dated update, a tight explanation, and a link to the source.
-The coverage is broad on purpose. One issue might touch recording and production tools, podcasting and radio, voice and speech AI, live sound, wireless and ne…]]></summary>
-        <author>
-            <name>AudioTech News</name>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[The Character That Silently Broke My authentik CSS]]></title>
-        <id>https://dev.to/hoelee/the-character-that-silently-broke-my-authentik-css-53pi</id>
-        <link href="https://dev.to/hoelee/the-character-that-silently-broke-my-authentik-css-53pi"/>
-        <updated>2026-11-28T04:25:42.000Z</updated>
-        <summary type="html"><![CDATA[Originally published on my blog — read it there with the full context, code and updates.
-I spent an afternoon on a CSS rule that should have taken thirty seconds.
-I wanted to hide one line in the authentik login page footer — the
-ul.pf-c-list > li:last-child {
-    display: none !important;
-}
-
-It did nothing. Not "it looked slightly off" — the element stayed
-If you self-host authentik and have ever pasted CSS into
-System → Brands → Custom CSS and seen zero effect, you have probably
-That is the worst kind of bug: no feedback loop. This post gives you the
-My first assumption. Modern web components often hide their markup
-<ak-flow-executor> and <ak-drawer> in the page source — so this
-I read the component definition out of the shipped bundle to confirm:
-var oe = class extends L {
-    createRen…]]></summary>
-        <author>
-            <name>Hoelee</name>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[PDF Handbook Answers: Tracing Citation Boundaries Across 500 and 1500 Tokens]]></title>
-        <id>https://dev.to/quentinbarrett5281/pdf-handbook-answers-tracing-citation-boundaries-across-500-and-1500-tokens-1g43</id>
-        <link href="https://dev.to/quentinbarrett5281/pdf-handbook-answers-tracing-citation-boundaries-across-500-and-1500-tokens-1g43"/>
-        <updated>2026-11-28T04:25:17.000Z</updated>
-        <summary type="html"><![CDATA[Keep 500-token and 1500-token chunks as competing candidates, and make traceable evidence the release gate for answers over a folder of handbook PDFs. The deciding constraint is whether a reader can follow each answer back to the passage that supports it, including any qualification that changes what the answer means.
-TL;DR: Neither chunk size earns a default win from the available research. Compare them on the same course-material questions, preserve document and page provenance, and withhold an answer when the retrieved material cannot support it. Choose the configuration whose cited passages support complete answers under your actual context budget.
-For a developer-tools team building course material Q&A, the operational unit is a question, an answer, and the PDF evidence a learner can …]]></summary>
-        <author>
-            <name>QuentinBarrett5281</name>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[Line breaks inside cells shift your row counts]]></title>
-        <id>https://dev.to/thedaybreak0117/line-breaks-inside-cells-shift-your-row-counts-5580</id>
-        <link href="https://dev.to/thedaybreak0117/line-breaks-inside-cells-shift-your-row-counts-5580"/>
-        <updated>2026-11-28T04:25:13.000Z</updated>
-        <summary type="html"><![CDATA[Disclosure: This is the English edition of an explainer I originally made in Japanese. It was translated with AI assistance, then reviewed and edited. Every example below uses dummy data.
-Your received file should hold 5 records, but it spans 7 lines. This post shows you why a line break hidden inside a cell does that, and how to replace it with a space using Find & Replace.
-No record is missing. One of them is split across two lines, because its address continues on a second line inside the same cell. Count the lines in the file and you get 7: a header line plus the 5 records, one of them split in two. Count the records and you get 5.
-(The addresses in this post are made up.)
-The address cell contains a line break. The entry is a single record, but in the file it takes up two lines — so the line count no longer matches the number of records you received.
-When the number of records and the number of lines do not match, suspect a line break inside a cell first. Look for a cell whose text continues on a second line — the address, in this example.
-Open Find & Replace (Ctrl+H).
-In Find what, press Ctrl+J. That enters a line break as the value to search for.
-In Replace with, type a single space.
-Click Replace All.
-Then count again. The address now sits on one line — "Naka-ku Sakae 1-2-3" in this example — and the file is back to one line per record: a header line plus the 5 records, 6 lines in all.
-One caution before you run it: if the line breaks in your data carry meaning, check first. Replace All removes every break it finds, not just the one causing the mismatch.
-That fixes the mismatch in this example. When your line count and your record count disagree, check inside the cells first — a hidden line break is the first thing to suspect.
-This post is part of a small series checking what spreadsheets do to files you receive from other people — and how to open them without losing what's inside.]]></summary>
-        <author>
-            <name>Thedaybreak0117</name>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[Counting baserCMS management surfaces with app and title fingerprints]]></title>
-        <id>https://dev.to/andreagomez/counting-basercms-management-surfaces-with-app-and-title-fingerprints-293g</id>
-        <link href="https://dev.to/andreagomez/counting-basercms-management-surfaces-with-app-and-title-fingerprints-293g"/>
-        <updated>2026-11-28T04:25:09.000Z</updated>
-        <summary type="html"><![CDATA[Counting baserCMS management surfaces with app and title fingerprints
-
-
-baserCMS had a busy November 2026 patch window. JVN#25972114 covers SSRF in an MCP tool URL import, an untrusted-input security decision and two cross-site scripting paths. The product-level question for defenders is narrower: can public indexing separate a baserCMS installation from a page that merely mentions the name?
-I ran two count-only ZoomEye queries on November 28, 2026, using sub_type=all, page 1 and page size 1. app="baserCMS" returned 177 matches. title="baserCMS" returned 57. The observed interval was 08:47 to 08:49 Asia/Shanghai. These are index observations, not a count of vulnerable sites or a claim that every match is production.
-The difference is useful. An application fingerprint is a classification s…]]></summary>
-        <author>
-            <name>andreagomez</name>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[Grab Malaysia Seeks To Make Variable Service Fee For Driver-Partners Permanent]]></title>
-        <id>https://www.lowyat.net/?p=410557</id>
-        <link href="https://www.lowyat.net/2026/410557/grab-malaysia-to-make-gsf-permanent/"/>
-        <updated>2026-11-28T04:20:01.000Z</updated>
-        <summary type="html"><![CDATA[Grab Malaysia is working with the Ministry of Transport (MOT) and the Land Public Transport Agency (APAD) to seek approval for the permanent adoption of its Grab Service Fee (GSF). According to company executive director Rashid Shukor, the move follows a trial which it said saw participating driver-partners earn more than 5% extra. Speaking at […]
-The post Grab Malaysia Seeks To Make Variable Service Fee For Driver-Partners Permanent appeared first on Lowyat.NET.]]></summary>
-        <author>
-            <name>Heirul Kamel</name>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[Bitcoin recovery needs USDT supply growth: CryptoQuant, K33 weighs AI threat to Bitcoin, and more]]></title>
-        <id>2e2a2d15-b172-517d-ae1e-06a934435d39</id>
-        <link href="https://www.theblock.co/newsletters/the-daily/2026-11-27-bitcoin-recovery-usdt-supply-ai-threat-bitcoin-more-crypto-news-447571"/>
-        <updated>2026-11-28T04:11:00.000Z</updated>
-        <summary type="html"><![CDATA[In today's newsletter, CryptoQuant says bitcoin price recovery needs USDT supply growth; K33 assesses AI's growing threat to Bitcoin security; and more.]]></summary>
-        <author>
-            <name>Yogita Khatri</name>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[Knuth: Moratorium on Error Reports]]></title>
-        <id>https://www-cs-faculty.stanford.edu/~knuth/moratorium.html</id>
-        <link href="https://www-cs-faculty.stanford.edu/~knuth/moratorium.html"/>
-        <updated>2026-11-28T03:49:21.000Z</updated>
-        <summary type="html"><![CDATA[Comments]]></summary>
-        <author>
-            <name>Hacker News</name>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[Unkernel: Real Linux kernel, compiled to WebAssembly]]></title>
-        <id>https://unkernel.dev/</id>
-        <link href="https://unkernel.dev/"/>
-        <updated>2026-11-28T03:19:20.000Z</updated>
-        <summary type="html"><![CDATA[Comments]]></summary>
-        <author>
-            <name>Hacker News</name>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[Atari Homebrew Awards Cancelled]]></title>
-        <id>https://forums.atariage.com/topic/394894-atari-homebrew-awards-cancelled/</id>
-        <link href="https://forums.atariage.com/topic/394894-atari-homebrew-awards-cancelled/"/>
-        <updated>2026-11-28T02:03:25.000Z</updated>
-        <summary type="html"><![CDATA[Comments]]></summary>
-        <author>
-            <name>Hacker News</name>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[Woman evicted after landlord's AI assistant told her she could delay rent]]></title>
-        <id>https://drmahfouz.substack.com/p/woman-evicted-after-landlords-ai</id>
-        <link href="https://drmahfouz.substack.com/p/woman-evicted-after-landlords-ai"/>
-        <updated>2026-11-28T01:32:56.000Z</updated>
-        <summary type="html"><![CDATA[Comments]]></summary>
-        <author>
-            <name>Hacker News</name>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[Historic Great Lakes Bulker Departs for Boneyard]]></title>
-        <id>https://maritime-executive.com/article/historic-great-lakes-bulker-set-to-depart-for-boneyard</id>
-        <link href="https://maritime-executive.com/article/historic-great-lakes-bulker-set-to-depart-for-boneyard"/>
-        <updated>2026-11-28T01:08:30.000Z</updated>
-        <summary type="html"><![CDATA[Comments]]></summary>
-        <author>
-            <name>Hacker News</name>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[OPPO Watch 5 Launching In Malaysia Soon; Blind Pre-Orders Now Open]]></title>
-        <id>https://www.lowyat.net/?p=410548</id>
-        <link href="https://www.lowyat.net/2026/410548/oppo-watch-5-pre-orders-malaysia/"/>
-        <updated>2026-11-28T01:00:38.000Z</updated>
-        <summary type="html"><![CDATA[The OPPO Watch 5 launched in China earlier this month. Now, the company is preparing to bring the wearable to our shores. Multiple teasers for the device have been posted on the brand’s social media platforms, revealing the design and colour options. Based on these posts, customers will have their choice of Twinkle Purple, Mint […]
-The post OPPO Watch 5 Launching In Malaysia Soon; Blind Pre-Orders Now Open appeared first on Lowyat.NET.]]></summary>
-        <author>
-            <name>Nurul Kamil</name>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[Happy 60th Birthday to PDP-10, running ITS and Zork]]></title>
-        <id>https://hyperties.org/machine/games/zork/</id>
-        <link href="https://hyperties.org/machine/games/zork/"/>
-        <updated>2026-11-28T00:25:06.000Z</updated>
-        <summary type="html"><![CDATA[Comments]]></summary>
-        <author>
-            <name>Hacker News</name>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[Civet: TypeScript superset that favors more types and less typing]]></title>
-        <id>https://github.com/DanielXMoore/Civet</id>
-        <link href="https://github.com/DanielXMoore/Civet"/>
-        <updated>2026-11-28T00:12:12.000Z</updated>
         <summary type="html"><![CDATA[Comments]]></summary>
         <author>
             <name>Hacker News</name>
