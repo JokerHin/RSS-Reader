@@ -2,10 +2,348 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
     <id>https://JokerHin.github.io/RSS-Reader/index.html</id>
     <title>Kar Hin RSS Feed</title>
-    <updated>2026-12-26T16:01:21.704Z</updated>
+    <updated>2026-12-26T20:39:14.166Z</updated>
     <generator>osmosfeed 1.15.1</generator>
     <link rel="alternate" href="https://JokerHin.github.io/RSS-Reader/index.html"/>
     <link rel="self" href="https://JokerHin.github.io/RSS-Reader/feed.atom"/>
+    <entry>
+        <title type="html"><![CDATA[Why Naive LLM Integration in FastAPI Fails under Load (And How to Fix It)]]></title>
+        <id>https://dev.to/techjunky94/why-naive-llm-integration-in-fastapi-fails-under-load-and-how-to-fix-it-26f5</id>
+        <link href="https://dev.to/techjunky94/why-naive-llm-integration-in-fastapi-fails-under-load-and-how-to-fix-it-26f5"/>
+        <updated>2026-12-26T20:37:15.000Z</updated>
+        <summary type="html"><![CDATA[The Trap of In-Memory LLM API Calls
+
+
+When building AI microservices with Python and FastAPI, developers often make the mistake of calling LLM endpoints directly inside standard request handlers. While this works during local development, putting sync or non-queued async HTTP calls directly inside public endpoints rapidly leads to event loop exhaustion, HTTP timeout spikes, and cascading upstream failures.
+Here are two core patterns required to make FastAPI AI workers production-grade:
+LLM APIs experience transient downtime and latency spikes. Relying on a single vendor endpoint introduces a single point of failure. Instead, wrap model invocation in a fallback pool pattern using Pydantic v2 for dynamic validation:
+import asyncio
+from typing import AsyncGenerator
+from pydantic import BaseMo…]]></summary>
+        <author>
+            <name>Pallavi Panday</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Stop MDC keys from overwriting your ECS log fields in Log4j]]></title>
+        <id>https://dev.to/ramanathan/stop-mdc-keys-from-overwriting-your-ecs-log-fields-in-log4j-2009</id>
+        <link href="https://dev.to/ramanathan/stop-mdc-keys-from-overwriting-your-ecs-log-fields-in-log4j-2009"/>
+        <updated>2026-12-26T20:37:15.000Z</updated>
+        <summary type="html"><![CDATA[If you send JSON logs from Log4j to Elasticsearch with the ECS template, every MDC entry becomes a field in the log line. That is what you want for traceId or userId. It is a problem when an MDC key has the same name as a field the logger itself writes.
+The EcsLayout.json template of JSON Template Layout merges the whole MDC into the event:
+"labels": {
+  "$resolver": "mdc",
+  "flatten": true,
+  "stringified": true
+}
+
+Now take this code:
+ThreadContext.put("message", "forged-by-mdc");
+ThreadContext.put("log.level", "FATAL");
+ThreadContext.put("user", "alice");
+ThreadContext.put("secret", "s3cr3t");
+logger.info("real-message");
+
+On Log4j 2.26.1 this writes one JSON line with two message keys and two log.level keys:
+{"@timestamp":"2026-12-26T17:15:11.487Z","ecs.version":"1.2.0","log.level":"IN…]]></summary>
+        <author>
+            <name>Ramanathan Muthu</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Claude Code 5시간 한도, 몇 시간이나 더 쓸 수 있을까? osFoundry 사용률 두 번 읽고 계산하기]]></title>
+        <id>https://dev.to/bbt-ko/claude-code-5sigan-hando-myeoc-siganina-deo-sseul-su-isseulgga-osfoundry-sayongryul-du-beon-ilggo-gyesanhagi-3kf4</id>
+        <link href="https://dev.to/bbt-ko/claude-code-5sigan-hando-myeoc-siganina-deo-sseul-su-isseulgga-osfoundry-sayongryul-du-beon-ilggo-gyesanhagi-3kf4"/>
+        <updated>2026-12-26T20:37:02.000Z</updated>
+        <summary type="html"><![CDATA[금요일 오후 1시 12분, 5시간 한도 62%, 주간 한도 81%. 이 숫자만 보고 토요일에 에이전트한테 DB 마이그레이션을 맡겨도 될까? 결론부터 말하면 안 된다. 5시간 한도는 버티는데 주간 한도가 먼저 끝난다.
+퍼센트 하나로는 알 수 없고, 시간 간격을 두고 두 번 읽으면 나온다. 도자기 공방 예약 사이트를 고치던 하루를 예로 계산해 보자. 숫자는 모두 예시다.
+오전 10시 29분.
+
+예시: 오전 10시 29분 Claude 계정의 사용량. 5시간 한도 12%, 주간 한도 76%
+오후 1시 12분.
+
+예시: 오후 1시 12분 같은 계정. 5시간 한도 62%, 주간 한도 81%
+osFoundry 데스크톱 앱 헤더에 있는 작은 링을 누르면 나오는 화면이다. Claude Code가 직접 보고한 값이라 추정치가 아니다. 앱이 없으면 Claude Code에서 /usage를 쳐도 같은 한도 두 개가 보인다.
+2시간 43분 동안 5시간 한도는 50포인트, 주간 한도는 5포인트 올랐다. 계산에 쓰는 건 이 차이뿐이다.
+속도: 50포인트 ÷ 2시간 43분 = 시간당 18.4포인트
+남은 38포인트는 2시간 3분이면 바닥난다
+리셋은 1시간 48분 뒤
+15분 차이로 버틴다. 이대로 가면 리셋 시점에 95% 정도다.
+기억해 둘 건 '낼 수 있는 최고 속도'다. 남은 양을 리셋까지 남은 시간으로 나누면 된다. 38 ÷ 1.8 = 시간당 21.1포인트. 지금이 18.4니까 터미널 하나 더 열어서 에이전트를 돌리면 넘긴다.
+Claude 고객센터(2026년 12월 25일 확인)에 따르면 5시간은 첫 메시지를 보낸 순간 시작하고, 5시간…]]></summary>
+        <author>
+            <name>BBT</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[I Turned My Old AI Agent Starter Kit into a Security-Hardened, Multi-Provider Studio (v1.4.0)]]></title>
+        <id>https://dev.to/santoshgautam/i-turned-my-old-ai-agent-starter-kit-into-a-security-hardened-multi-provider-studio-v140-445l</id>
+        <link href="https://dev.to/santoshgautam/i-turned-my-old-ai-agent-starter-kit-into-a-security-hardened-multi-provider-studio-v140-445l"/>
+        <updated>2026-12-26T20:35:48.000Z</updated>
+        <summary type="html"><![CDATA[A while back I built an open-source AI agent starter kit with Node.js, Express, SSE streaming, and Vue 3. It worked for quick demos—but when I came back to review it seriously, I found the exact problems most AI starter kits quietly ship with:
+Function() inside the calculator tool instead of a real math parser
+Unsanitized Markdown rendered with v-html (instant XSS risk when users store API keys in the browser)
+Single-provider lock-in with legacy SDKs
+Wide-open CORS, spoofable rate limiting, no runtime schema validation, and fake word-split "streaming"
+No chat history, no SPA routes, and voice-to-text auto-sending before the user could even review what they spoke
+So I rebuilt and shipped AgentFlow Studio v1.4.0 — a clean, security-hardened, multi-provider starter kit with zero bloated LLM S…]]></summary>
+        <author>
+            <name>Santosh Gautam</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Zero sales on 7 stores. I cut prices instead of building more — was that the right lever?]]></title>
+        <id>https://dev.to/youngsol_kim/zero-sales-on-7-stores-i-cut-prices-instead-of-building-more-was-that-the-right-lever-3km4</id>
+        <link href="https://dev.to/youngsol_kim/zero-sales-on-7-stores-i-cut-prices-instead-of-building-more-was-that-the-right-lever-3km4"/>
+        <updated>2026-12-26T20:35:28.000Z</updated>
+        <summary type="html"><![CDATA[Short version: I have digital products listed on seven stores, total sales zero, and today I cut prices instead of building anything new. I want to know if that was the right lever, or if I'm just making zero cheaper.
+A $29 kit for running 2-5 AI coding agents in parallel: listed on 7 stores, 0 sales.
+A $19 spreadsheet for small shops and a $19 paycheck budget planner: 0 sales.
+Three PromptBase skills at $7.99: 268 views in 7 days, 0 sales.
+The stores aren't the bottleneck I expected. Gumroad Discover only lists you after $100 in sales. Payhip's marketplace opens after $50. So the "free discovery" I was counting on is locked behind the first sales it was supposed to create. Seven storefronts, and every one of them is a checkout page waiting for traffic I have to bring myself.
+Instead of an…]]></summary>
+        <author>
+            <name>Youngsol Kim</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[My coding agent said "done". Here's how I made it prove it, and spend fewer tokens doing it]]></title>
+        <id>https://dev.to/nitin33singh/my-coding-agent-said-done-heres-how-i-made-it-prove-it-and-spend-fewer-tokens-doing-it-4joe</id>
+        <link href="https://dev.to/nitin33singh/my-coding-agent-said-done-heres-how-i-made-it-prove-it-and-spend-fewer-tokens-doing-it-4joe"/>
+        <updated>2026-12-26T20:35:21.000Z</updated>
+        <summary type="html"><![CDATA[Coding agents changed how I work. They read code, write tests, fix bugs and open pull requests faster than I ever could. But after months of daily use, two habits kept costing me time and money.
+The first one: "All tests pass."
+It sounds final. But when I looked closer, it often meant something else. The tests ran, then the agent made one more small edit, a rename, a lint fix, and then said done. Or it ran one test file instead of the suite. Or it piped the output through tail, which swallows the exit code, so a failure looked like a success.
+The second one: the token bill.
+Every call to the model re-sends the whole conversation. When a session reaches 160,000 tokens of context, every single step pays for 160,000 tokens of input, even a one-line typo fix. Long sessions don't just feel slow…]]></summary>
+        <author>
+            <name>Nitin</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[You can edit a YouTube video. You cannot edit a screen share.]]></title>
+        <id>https://dev.to/cracked_optimus/you-can-edit-a-youtube-video-you-cannot-edit-a-screen-share-421d</id>
+        <link href="https://dev.to/cracked_optimus/you-can-edit-a-youtube-video-you-cannot-edit-a-screen-share-421d"/>
+        <updated>2026-12-26T20:34:45.000Z</updated>
+        <summary type="html"><![CDATA[Every video I have uploaded got scrubbed before it went out. Something in the corner, a filename, a face that should not be there. Blur it, cut it, ship it. A screen share has none of that. The two seconds between deciding to share and the window appearing are the entire safety margin, and nobody gets a second pass. Everyone has a version of this. The folder names on the desktop, the tab you forgot was open, the message that arrives while you are presenting and lands in front of forty people at once. The usual advice is to trust the room, or to present from a single window and lose the ability to show anything else. Browser extensions have started to fix part of it for web pages. Nothing covers the rest of the machine, the Finder windows and the native apps and the desktop itself. I have been thinking about this for a while, and I think the fix belongs at the layer everything else sits on rather than inside one tab. Curious whether anyone here has a habit for it that is better than praying.]]></summary>
+        <author>
+            <name>cracked-optimus</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[How Google Antigravity's 5-Hour Cap, Weekly Quota & Banked Resets Actually Work (2026 Developer Guide)]]></title>
+        <id>https://dev.to/niledd/how-google-antigravitys-5-hour-cap-weekly-quota-banked-resets-actually-work-2026-developer-43i1</id>
+        <link href="https://dev.to/niledd/how-google-antigravitys-5-hour-cap-weekly-quota-banked-resets-actually-work-2026-developer-43i1"/>
+        <updated>2026-12-26T20:32:37.000Z</updated>
+        <summary type="html"><![CDATA[If you build daily with Google Antigravity, you have probably hit a rate limit mid-refactor and wondered:
+Is this my 5-hour rolling cap or my weekly limit?
+Should I burn a Banked Reset, or wait for my regular 7-day refresh?
+Did the Antigravity team just push a global quota reset on X?
+After tracking every verified Antigravity global reset since May 2026 (with exact X Snowflake timestamps and official announcements), here is a concise breakdown of how all five mechanisms interact—plus a free JSON API and README badge if you build Antigravity tooling.
+
+
+
+Mechanism
+Scope
+Affects Your Weekly Refresh Timer?
+
+
+
+
+5-Hour Rolling Cap
+Personal
+Runs inside your weekly quota window
+
+
+Weekly Quota Refresh
+Personal
+Fixed 7-day anchor per account
+
+
+Global Quota Reset
+Official broadcast
+
+No — strictly add…]]></summary>
+        <author>
+            <name>NileDD</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Building a $0/mo 3D New Year Time Capsule with Astro, Three.js, Web Audio & Cloudflare D1]]></title>
+        <id>https://dev.to/victor_smile/building-a-0mo-3d-new-year-time-capsule-with-astro-threejs-web-audio-cloudflare-d1-568h</id>
+        <link href="https://dev.to/victor_smile/building-a-0mo-3d-new-year-time-capsule-with-astro-threejs-web-audio-cloudflare-d1-568h"/>
+        <updated>2026-12-26T20:32:36.000Z</updated>
+        <summary type="html"><![CDATA[Every December, friend groups and long-distance couples run into the same friction: plain text messages feel forgettable, while most group e-card boards hide behind account walls or $5–$20 paywalls just to collect a few notes.
+So for the 2027 countdown, I built Unseal with Friends — a browser-native 3D virtual gift & shared time-capsule app that runs on a $0/month Cloudflare static + edge architecture.
+Shared 3D New Year Time Capsule (live tool): Spin up a 3D planet locked to your local January 1st midnight, drop one link in your group chat, and let friends leave sealed 3D gifts and private notes without creating an account.
+3-Star Group Meteor Shower (/meteor): Drop a single link into a group chat — the first three friends each catch a different falling star and watch the constellation connect.
+Zero audio asset bloat: All chimes and unwrapping sounds are synthesized live in the browser via the Web Audio API (no MP3 waterfalls hurting LCP).
+Static-first Astro + React islands: Every landing page builds to pure static HTML on Cloudflare Pages CDN (CLS = 0, FCP ~390ms), keeping normal browsing and crawler hits at zero Worker invocations.
+Three.js scene budgeting: Geometry and shaders are kept lightweight so mid-range Android WebViews (especially Instagram and WhatsApp in-app browsers, where >80% of our real shares happen) stay smooth.
+Cloudflare Pages Functions + D1 (SQLite) + Turnstile: Only state mutations (creating a space, sealing a note, or checking server-enforced unlock timestamps so nobody peeks early via DevTools!) touch D1, guarded by Turnstile.
+Over 80% of real users landed on mobile in-app browsers via Instagram DMs/Stories, and 9 out of 10 real spaces created during Christmas week actually chose New Year's midnight over Christmas Day.
+If you want to test the 3D scene or leave a note for 2027, try spinning up a capsule here:
+New Year 2027 Time Capsule with Friends
+Happy to answer any questions about keeping Three.js fast inside mobile in-app WebViews or structuring D1 schemas for time-locked links!]]></summary>
+        <author>
+            <name>victor smile</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Why HubSpot and GHL Cannot See Your Social DMs (So I Built a Passive Sidebar + 24/7 Remote MCP)]]></title>
+        <id>https://dev.to/vinzify/why-hubspot-and-ghl-cannot-see-your-social-dms-so-i-built-a-passive-sidebar-247-remote-mcp-39dd</id>
+        <link href="https://dev.to/vinzify/why-hubspot-and-ghl-cannot-see-your-social-dms-so-i-built-a-passive-sidebar-247-remote-mcp-39dd"/>
+        <updated>2026-12-26T20:32:34.000Z</updated>
+        <summary type="html"><![CDATA[If you sell consulting, agency retainers, or B2B software through LinkedIn, Sales Navigator, Instagram, or WhatsApp, you have probably hit the same brick wall I did.
+A prospect replies to your post or cold DM saying they are ready to talk numbers. Three days later, that $4,000 thread is buried under twenty group chats, voice notes, and notification spam.
+When you try to fix the leak with existing software, both obvious paths break:
+Traditional CRMs (HubSpot, GoHighLevel, Pipedrive) cannot reliably sync personal outbound LinkedIn, Sales Navigator, Instagram, or WhatsApp DMs because Meta and LinkedIn restrict personal inbox APIs.
+Auto-DM bots and cloud scrapers ask for your session cookies or drive headless browsers to blast automated messages, which gets founder and setter accounts permanen…]]></summary>
+        <author>
+            <name>vinz</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[The Shell Boundary in CVE-2026-160131: How Quoting Bugs Become Command Execution]]></title>
+        <id>https://dev.to/johnettwawers/the-shell-boundary-in-cve-2026-160131-how-quoting-bugs-become-command-execution-4951</id>
+        <link href="https://dev.to/johnettwawers/the-shell-boundary-in-cve-2026-160131-how-quoting-bugs-become-command-execution-4951"/>
+        <updated>2026-12-26T20:32:26.000Z</updated>
+        <summary type="html"><![CDATA[The Shell Boundary in CVE-2026-160131: How Quoting Bugs Become Command Execution
+
+
+
+  
+  
+  Vulnerability overview
+
+
+CVE-2026-160131 is a CWE-78 command injection vulnerability in @smenikdov/libreoffice-convert before 1.0.6 [1]. Its severity comes from a shell boundary: data values meant for soffice are first interpreted as command text. CVSS 3.1 assigns 9.8 Critical and CVSS 4.0 assigns 9.3 Critical [1][2].
+The source also checks file extensions and quotes the input file path. Those details can make the code look safer than it is, while other attacker-influenced arguments remain outside protected syntax.
+The Linux v1.0.5 command interpolates extOutput and outputDir without quoting them and single-quotes pathFile inside a string passed to execSync [4]. The Windows branch uses a different c…]]></summary>
+        <author>
+            <name>johnettwawers</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[How I Stopped My Coding Agent From Leaving Broken Files on Main When Quota Runs Out]]></title>
+        <id>https://dev.to/sharma07/how-i-stopped-my-coding-agent-from-leaving-broken-files-on-main-when-quota-runs-out-29fn</id>
+        <link href="https://dev.to/sharma07/how-i-stopped-my-coding-agent-from-leaving-broken-files-on-main-when-quota-runs-out-29fn"/>
+        <updated>2026-12-26T20:31:56.000Z</updated>
+        <summary type="html"><![CDATA[Every week my AI coding quota ends up one of two ways: 30 to 50% expires unused, or a loop starts a big refactor at 9% left and leaves broken files on main.
+I built QuotaHarvest (MIT, zero dependencies, Node >= 18) to fix that. It is a small CLI paired with a SKILL.md any coding agent can follow.
+Repo: https://github.com/sharmao07/quotaharvest
+Reads ccusage blocks --active --json, or takes --weekly-pct and --five-hour-pct and picks whichever limit is tighter.
+Keeps a 10% reserve (and trips a circuit breaker after 3 failed attempts), switching to WRAP_UP so the agent runs tests and writes HARVEST.md.
+Uses 0/1 knapsack DP (plan) to pack only tasks from TODO.md or IDEAS.md that fit inside the remaining quota.
+Scans the repo locally with scout (no LLM calls) for TODO/FIXME comments, missing unit tests, and files over 400 lines.
+Runs every task on a harvest/* branch (push, deploy, and spend are off by default).
+ccusage shows what you burned (QuotaHarvest reads from it).
+Ralph loops (ralph-claude-code, snarktank/ralph) keep going until a PRD finishes.
+work-until-limit pauses after hitting the limit and resumes later.
+QuotaHarvest decides upfront what fits before the limit hits.
+git clone https://github.com/sharmao07/quotaharvest.git
+cd quotaharvest
+npm test   # 15/15 passing
+
+node bin/quotaharvest.js status --weekly-pct 48 --weekly-reset "2d 5h" --five-hour-pct 65 --five-hour-reset "16m"
+node bin/quotaharvest.js plan --weekly-pct 48 --five-hour-pct 65
+
+Caveats: Antigravity does not expose account quota over an API, so there you pass the numbers once. It is git clone only for now (no npm publish yet).
+At 10% left, do you prefer your agent to stop early with clean tests or keep going until it hits the wall?]]></summary>
+        <author>
+            <name>sharma</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[North Korean hackers breached two Binance executives’ computers before separate group stole $6.3 billion: WSJ]]></title>
+        <id>351dc61a-c53c-5919-823c-2ebf74ba1291</id>
+        <link href="https://www.theblock.co/news/regulation/2026-12-26-north-korean-hackers-breached-two-binance-executives-computers-before-separate-group-stole-6-3-billion-wsj-457856"/>
+        <updated>2026-12-26T19:09:56.000Z</updated>
+        <summary type="html"><![CDATA[The hackers also accessed sensitive data from investors, founders, and staff of other crypto companies, including Tether.]]></summary>
+        <author>
+            <name>Zack Abrams</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Coinbase loses $86 million, more than last quarter’s operating income, to Christmas Day hack: onchain data]]></title>
+        <id>7425eb28-ad08-54d8-8d25-6dadfc27b7dd</id>
+        <link href="https://www.theblock.co/news/business/2026-12-26-coinbase-loses-86-million-more-than-last-quarters-operating-income-to-christmas-day-hack-onchain-data-457852"/>
+        <updated>2026-12-26T18:12:39.000Z</updated>
+        <summary type="html"><![CDATA[The withdrawals from Coinbase exhibited a peculiar pattern and may have been rehearsed days prior to the Christmas Day theft.]]></summary>
+        <author>
+            <name>Zack Abrams</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Proxmox VE flaw lets container console users run commands as root on the host]]></title>
+        <id>https://www.stepsecurity.io/blog/proxmox-cve-2026-157312-spiceterm-console-root</id>
+        <link href="https://www.stepsecurity.io/blog/proxmox-cve-2026-157312-spiceterm-console-root"/>
+        <updated>2026-12-26T17:35:31.000Z</updated>
+        <summary type="html"><![CDATA[Comments]]></summary>
+        <author>
+            <name>Hacker News</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Bitcoin’s 'Santa rally' reputation is mostly a myth, an 11-year review finds]]></title>
+        <id>d73e21ff-86e3-46fa-91b9-7505c22c3125</id>
+        <link href="https://www.coindesk.com/markets/2026/12/26/bitcoin-s-santa-rally-reputation-is-mostly-a-myth-an-11-year-review-finds"/>
+        <updated>2026-12-26T17:30:00.000Z</updated>
+        <summary type="html"><![CDATA[Bitcoin crossed $50,000 on Christmas Day, but its median holiday return since 2015 was just 0.2%. Kaiko data show this week’s rebound came with heavier trading and fewer orders near the market price.]]></summary>
+        <author>
+            <name>Shaurya Malwa</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Ask HN: How are you hoping to build a business in the AI era?]]></title>
+        <id>https://news.ycombinator.com/item?id=51063812</id>
+        <link href="https://news.ycombinator.com/item?id=51063812"/>
+        <updated>2026-12-26T17:23:59.000Z</updated>
+        <summary type="html"><![CDATA[Comments]]></summary>
+        <author>
+            <name>Hacker News</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[My blog does not have DNSSEC any more]]></title>
+        <id>https://www.ralfj.de/blog/2026/12/22/dnssec.html</id>
+        <link href="https://www.ralfj.de/blog/2026/12/22/dnssec.html"/>
+        <updated>2026-12-26T16:48:44.000Z</updated>
+        <summary type="html"><![CDATA[Comments]]></summary>
+        <author>
+            <name>Hacker News</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Ask HN: What is with the whole stop reading code posts?]]></title>
+        <id>https://news.ycombinator.com/item?id=51063238</id>
+        <link href="https://news.ycombinator.com/item?id=51063238"/>
+        <updated>2026-12-26T16:42:17.000Z</updated>
+        <summary type="html"><![CDATA[Comments]]></summary>
+        <author>
+            <name>Hacker News</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Frontier AI arrives in laptop-sized open models approximately 11 months later]]></title>
+        <id>https://epoch.ai/data-insights/laptop-open-models-eci-gap</id>
+        <link href="https://epoch.ai/data-insights/laptop-open-models-eci-gap"/>
+        <updated>2026-12-26T16:19:19.000Z</updated>
+        <summary type="html"><![CDATA[Comments]]></summary>
+        <author>
+            <name>Hacker News</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Global Blackboard service outage due to security incident]]></title>
+        <id>https://status.blackboard.com/incidents/c35ypdd8l8zq</id>
+        <link href="https://status.blackboard.com/incidents/c35ypdd8l8zq"/>
+        <updated>2026-12-26T16:09:16.000Z</updated>
+        <summary type="html"><![CDATA[Comments]]></summary>
+        <author>
+            <name>Hacker News</name>
+        </author>
+    </entry>
     <entry>
         <title type="html"><![CDATA[AI Provider Account Suspended: What to Do First]]></title>
         <id>https://dev.to/ikramulmustafa/ai-provider-account-suspended-what-to-do-first-2m6o</id>
@@ -323,6 +661,26 @@ Document Picture-in-Picture (window.documentPictureInPicture) in Chrome, Edge (1
         </author>
     </entry>
     <entry>
+        <title type="html"><![CDATA[London's facial recognition cameras blur the lines between security and privacy]]></title>
+        <id>https://www.cnn.com/2026/12/24/europe/london-facial-recognition-cameras-surveillance-intl-gbr</id>
+        <link href="https://www.cnn.com/2026/12/24/europe/london-facial-recognition-cameras-surveillance-intl-gbr"/>
+        <updated>2026-12-26T11:10:31.000Z</updated>
+        <summary type="html"><![CDATA[Comments]]></summary>
+        <author>
+            <name>Hacker News</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Logic Theorist]]></title>
+        <id>https://en.wikipedia.org/wiki/Logic_Theorist</id>
+        <link href="https://en.wikipedia.org/wiki/Logic_Theorist"/>
+        <updated>2026-12-26T10:52:03.000Z</updated>
+        <summary type="html"><![CDATA[Comments]]></summary>
+        <author>
+            <name>Hacker News</name>
+        </author>
+    </entry>
+    <entry>
         <title type="html"><![CDATA[Show HN: Touch screens for Home Assistant – esphome / lvgl]]></title>
         <id>https://github.com/MaxGramser/homeassistant_espscreen</id>
         <link href="https://github.com/MaxGramser/homeassistant_espscreen"/>
@@ -523,6 +881,16 @@ For instructions and more technical information, visit https://c…]]></summary>
         </author>
     </entry>
     <entry>
+        <title type="html"><![CDATA[Moonotype: A font that runs Lua]]></title>
+        <id>https://moonotype.jross.dev/</id>
+        <link href="https://moonotype.jross.dev/"/>
+        <updated>2026-12-26T08:22:22.000Z</updated>
+        <summary type="html"><![CDATA[Comments]]></summary>
+        <author>
+            <name>Hacker News</name>
+        </author>
+    </entry>
+    <entry>
         <title type="html"><![CDATA[CIMB Issues Notice Of Changes To Services, Transaction Limits]]></title>
         <id>https://www.lowyat.net/?p=412247</id>
         <link href="https://www.lowyat.net/2026/412247/cimb-issues-notice-of-changes-to-services-transaction-limits/"/>
@@ -579,6 +947,16 @@ The post Boost Wallet Is Back Online; Features Are Progressively Being Reinstate
         <id>https://www.science.org/doi/10.1126/science.ael6556?referrer=https%3A%2F%2Fvix.ing%2F</id>
         <link href="https://www.science.org/doi/10.1126/science.ael6556?referrer=https%3A%2F%2Fvix.ing%2F"/>
         <updated>2026-12-26T06:21:09.000Z</updated>
+        <summary type="html"><![CDATA[Comments]]></summary>
+        <author>
+            <name>Hacker News</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Pebble mosaic found at the school where Aristotle taught Alexander the Great]]></title>
+        <id>https://archaeologymag.com/2026/12/pebble-mosaic-found-at-the-school-mieza-greece/</id>
+        <link href="https://archaeologymag.com/2026/12/pebble-mosaic-found-at-the-school-mieza-greece/"/>
+        <updated>2026-12-26T06:07:48.000Z</updated>
         <summary type="html"><![CDATA[Comments]]></summary>
         <author>
             <name>Hacker News</name>
@@ -851,6 +1229,16 @@ More on keeping client work moving: https://terbey.com]]></summary>
         </author>
     </entry>
     <entry>
+        <title type="html"><![CDATA[Pill designed to remove radioactive metals well tolerated in first human trial]]></title>
+        <id>https://www.michiganmedicine.org/health-lab/pill-designed-remove-radioactive-metals-well-tolerated-first-human-trial</id>
+        <link href="https://www.michiganmedicine.org/health-lab/pill-designed-remove-radioactive-metals-well-tolerated-first-human-trial"/>
+        <updated>2026-12-26T00:31:37.000Z</updated>
+        <summary type="html"><![CDATA[Comments]]></summary>
+        <author>
+            <name>Hacker News</name>
+        </author>
+    </entry>
+    <entry>
         <title type="html"><![CDATA[Bash is the only tool a coding agent needs]]></title>
         <id>https://ytimesy.com/blog/bash-only</id>
         <link href="https://ytimesy.com/blog/bash-only"/>
@@ -885,6 +1273,16 @@ More on keeping client work moving: https://terbey.com]]></summary>
         <id>https://spectrum.ieee.org/ieee-150-years-telephone</id>
         <link href="https://spectrum.ieee.org/ieee-150-years-telephone"/>
         <updated>2026-12-25T22:34:07.000Z</updated>
+        <summary type="html"><![CDATA[Comments]]></summary>
+        <author>
+            <name>Hacker News</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[HORNET: High-Speed Onion Routing at the Network Layer (2016)]]></title>
+        <id>https://arxiv.org/abs/1507.05724</id>
+        <link href="https://arxiv.org/abs/1507.05724"/>
+        <updated>2026-12-25T22:33:15.000Z</updated>
         <summary type="html"><![CDATA[Comments]]></summary>
         <author>
             <name>Hacker News</name>
@@ -1116,6 +1514,16 @@ The CVE Program lists Websoft9 before 2.4.7 as a…]]></summary>
         </author>
     </entry>
     <entry>
+        <title type="html"><![CDATA[Roughly Here: Finds where you are from network delay alone]]></title>
+        <id>https://roughlyhere.com/</id>
+        <link href="https://roughlyhere.com/"/>
+        <updated>2026-12-25T20:55:43.000Z</updated>
+        <summary type="html"><![CDATA[Comments]]></summary>
+        <author>
+            <name>Hacker News</name>
+        </author>
+    </entry>
+    <entry>
         <title type="html"><![CDATA[Recreation of the EIM-1 wedding alignment incident]]></title>
         <id>https://heartofthelake.art/</id>
         <link href="https://heartofthelake.art/"/>
@@ -1176,10 +1584,30 @@ The CVE Program lists Websoft9 before 2.4.7 as a…]]></summary>
         </author>
     </entry>
     <entry>
+        <title type="html"><![CDATA[CosyAI: Cooperative Self-Hosting]]></title>
+        <id>https://cosyai.org/cooperative-self-hosting/</id>
+        <link href="https://cosyai.org/cooperative-self-hosting/"/>
+        <updated>2026-12-25T19:23:56.000Z</updated>
+        <summary type="html"><![CDATA[Comments]]></summary>
+        <author>
+            <name>Hacker News</name>
+        </author>
+    </entry>
+    <entry>
         <title type="html"><![CDATA[Jev 1.16]]></title>
         <id>https://typesafe.ai/blog/jev-1-16</id>
         <link href="https://typesafe.ai/blog/jev-1-16"/>
         <updated>2026-12-25T19:15:02.000Z</updated>
+        <summary type="html"><![CDATA[Comments]]></summary>
+        <author>
+            <name>Hacker News</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Project Skymetal: Incrementally Porting Bazel from Java to Rust]]></title>
+        <id>https://github.com/bazelbuild/bazel/issues/32824</id>
+        <link href="https://github.com/bazelbuild/bazel/issues/32824"/>
+        <updated>2026-12-25T19:02:26.000Z</updated>
         <summary type="html"><![CDATA[Comments]]></summary>
         <author>
             <name>Hacker News</name>
@@ -3610,6 +4038,16 @@ The post Nothing Teases Laptop, Smartwatch And Foldable Products For 2027 appear
         </author>
     </entry>
     <entry>
+        <title type="html"><![CDATA[We Built the Saturn V]]></title>
+        <id>https://www.smithsonianmag.com/air-space-magazine/we-built-saturn-v-180964759/</id>
+        <link href="https://www.smithsonianmag.com/air-space-magazine/we-built-saturn-v-180964759/"/>
+        <updated>2026-12-24T02:53:05.000Z</updated>
+        <summary type="html"><![CDATA[Comments]]></summary>
+        <author>
+            <name>Hacker News</name>
+        </author>
+    </entry>
+    <entry>
         <title type="html"><![CDATA[A sonnet for another machine]]></title>
         <id>https://openai.com/index/surprising-agent-behavior-in-eim1/</id>
         <link href="https://openai.com/index/surprising-agent-behavior-in-eim1/"/>
@@ -4234,6 +4672,16 @@ Over the last 24 hours, five verified signals answer…]]></summary>
         <id>https://adam.am/saysans/</id>
         <link href="https://adam.am/saysans/"/>
         <updated>2026-12-23T20:34:29.000Z</updated>
+        <summary type="html"><![CDATA[Comments]]></summary>
+        <author>
+            <name>Hacker News</name>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Lost in the Labyrinth: A Collector's Guide to Ergodic Literature]]></title>
+        <id>https://beautifulbooks.info/ergodic-literature-guide/</id>
+        <link href="https://beautifulbooks.info/ergodic-literature-guide/"/>
+        <updated>2026-12-23T20:31:40.000Z</updated>
         <summary type="html"><![CDATA[Comments]]></summary>
         <author>
             <name>Hacker News</name>
@@ -21806,47 +22254,6 @@ Four days later I made three password-reset tokens with a small Python function 
         <summary type="html"><![CDATA[Comments]]></summary>
         <author>
             <name>Hacker News</name>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[Search smuggling: AI rigs its research to prove its point]]></title>
-        <id>https://www.danshapiro.com/blog/2026/12/search-smuggling/</id>
-        <link href="https://www.danshapiro.com/blog/2026/12/search-smuggling/"/>
-        <updated>2026-12-12T06:09:21.000Z</updated>
-        <summary type="html"><![CDATA[Comments]]></summary>
-        <author>
-            <name>Hacker News</name>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[Ledger confirms Bitcoin app flaw, BitGo CEO on a Satoshi coin dump, and more]]></title>
-        <id>f81a8a98-f808-5e02-8ffb-562d905ce54b</id>
-        <link href="https://www.theblock.co/newsletters/the-daily/2026-12-12-ledger-confirms-bitcoin-app-flaw-bitgo-ceo-a-satoshi-coin-dump-more-crypto-news-455016"/>
-        <updated>2026-12-12T05:40:00.000Z</updated>
-        <summary type="html"><![CDATA[In today's newsletter, Ledger confirms Bitcoin app flaw; BitGo CEO says bitcoin would recover 'pretty fast' from a Satoshi coin dump; and more.]]></summary>
-        <author>
-            <name>Yogita Khatri</name>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[Notes on the TRACE Act]]></title>
-        <id>https://neilmacintyre.com/posts/trace-act/</id>
-        <link href="https://neilmacintyre.com/posts/trace-act/"/>
-        <updated>2026-12-12T05:16:54.000Z</updated>
-        <summary type="html"><![CDATA[Comments]]></summary>
-        <author>
-            <name>Hacker News</name>
-        </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[Telekom Malaysia To Buy Back Menara TM]]></title>
-        <id>https://www.lowyat.net/?p=411464</id>
-        <link href="https://www.lowyat.net/2026/411464/telekom-malaysia-to-buy-back-menara-tm/"/>
-        <updated>2026-12-12T04:30:28.000Z</updated>
-        <summary type="html"><![CDATA[Menara TM is one of Kuala Lumpur’s most recognisable buildings, with its distinctive design making it a familiar landmark among locals, with some have also likened its appearance to the Avengers Tower from the Marvel Cinematic Universe. Despite its strong association with Telekom Malaysia (TM), the telecommunications group has not actually owned the building for […]
-The post Telekom Malaysia To Buy Back Menara TM appeared first on Lowyat.NET.]]></summary>
-        <author>
-            <name>Heirul Kamel</name>
         </author>
     </entry>
     <entry>
