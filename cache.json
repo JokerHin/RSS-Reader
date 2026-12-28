@@ -18,6 +18,126 @@
       "siteUrl": "https://dev.to",
       "articles": [
         {
+          "id": "https://dev.to/pslbkxzhgoqv/checking-korean-housing-subscription-csvs-in-the-browser-hashes-row-counts-and-silent-data-errors-3k6l",
+          "author": "김은정",
+          "description": "A CSV can open perfectly and still be wrong. A missing row, a changed column name, or a number saved as text may not produce an error until a chart, regression, or calculator quietly uses the wrong input.\nThat problem matters in the AptToSell housing-subscription research files. Two public analysis tables contain 153 and 196 housing projects. Before comparing subscription competition or presale-price gaps, I need a quick way to confirm that the file in front of me is the file the analysis intended to use.\nThe browser-based integrity workflow checks five things without uploading the file:\nThe SHA-256 hash of the exact bytes received.\nThe number of data rows after the header.\nDuplicate header names and blank header cells.\nRows whose field count differs from the header.\nEmpty cells by column,…",
+          "link": "https://dev.to/pslbkxzhgoqv/checking-korean-housing-subscription-csvs-in-the-browser-hashes-row-counts-and-silent-data-errors-3k6l",
+          "publishedOn": "2026-12-28T04:39:47.000Z",
+          "wordCount": 1853,
+          "title": "Checking Korean Housing Subscription CSVs in the Browser: Hashes, Row Counts, and Silent Data Errors",
+          "imageUrl": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2F04qpr354vsxgrxs3nmho.png"
+        },
+        {
+          "id": "https://dev.to/saranshbuilds/one-neighbour-repaired-100-of-uniform-records-and-91-of-real-shaped-ones-51mf",
+          "author": "Saransh Builds",
+          "description": "Yesterday's post ended with a caveat: the records were uniform, so no record could span more than two chunks, which is the only reason one neighbour repaired every split record. Real exports are not uniform. So I rebuilt the corpus with log-normal record sizes and measured the repair's coverage instead of assuming it.\n300 support-ticket records as JSONL, sizes drawn log-normal: median 163 tokens, p95 313, max 513, min 111, 56,332 tokens in total. Fixed 200-token chunks (282 of them). The repair model is the one from the earlier posts: retrieve the chunk holding the record's start, plus N neighbours on each side.\n\n\n\nneighbours returned\nrecords fully present\n\n\n\n\n0, the hit only\n17.0%\n\n\n1\n91.0%\n\n\n2\n99.0%\n\n\n3\n100%\n\n\n\n\nChunk spans: 51 records fit inside one chunk, 222 span two, 24 span three, 3 span four.\nSo the repair's coverage is a property of your record-size distribution, not of the technique. One neighbour reached 100% on uniform records because nothing could be longer than a chunk. On real-shaped data it reaches 91%, and the last nine points need a second neighbour each side. If your export has a long tail, a one-chunk window is quietly lossy on exactly the largest records, which are usually the ones worth retrieving.\nThe parse failure is unchanged and still total: 0 of 282 fixed chunks parse as valid JSON. That part does not depend on record size at all, because a window that lands mid-object always truncates, whatever the objects look like.\nWhat I would do with this: record-aware chunking is 100% by construction and needs no repair. If you cannot re-chunk, measure the repair against your own size distribution before trusting it, because the demo number and your number will not be the same.\nLimits: synthetic records; the span distribution is a consequence of the log-normal I chose, so the 91% is specific to that shape and is not a claim about anyone's export. One tokenizer, one chunk budget. I measured whether records are present, not what a model does with the invalid chunks.",
+          "link": "https://dev.to/saranshbuilds/one-neighbour-repaired-100-of-uniform-records-and-91-of-real-shaped-ones-51mf",
+          "publishedOn": "2026-12-28T04:39:40.000Z",
+          "wordCount": 1618,
+          "title": "One neighbour repaired 100% of uniform records and 91% of real-shaped ones",
+          "imageUrl": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fypwd4ci481bt18ywvbny.png"
+        },
+        {
+          "id": "https://dev.to/jithendra_sairameshmatt_29/animate-your-portfolio-without-hiding-it-from-anyone-9oj",
+          "author": "JITHENDRA SAI RAMESH MATTA",
+          "description": "A common bug in animated portfolios: every section starts at opacity: 0 and waits for JavaScript to reveal it. If the script fails, is blocked or loads slowly, the visitor gets a blank page with your name on it.\nYou can keep the motion and lose the risk. The rule is simple: the finished page is the default, and animation is an extra.\nStep 1: build the still page first\nWrite the HTML and CSS as if there will be no animation at all. Name, role, projects and contact should all be visible. This is also the version you should test first on a phone.\nStep 2: add motion only where it is welcome\nSome people turn on \"reduce motion\" on their device, often because movement makes them unwell. CSS can check for that, and for browser support, before anything moves:\n@media (prefers-reduced-motion: no-pref…",
+          "link": "https://dev.to/jithendra_sairameshmatt_29/animate-your-portfolio-without-hiding-it-from-anyone-9oj",
+          "publishedOn": "2026-12-28T04:39:20.000Z",
+          "wordCount": 1638,
+          "title": "Animate your portfolio without hiding it from anyone",
+          "imageUrl": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fxo9111yvt08rme6x5mr1.png"
+        },
+        {
+          "id": "https://dev.to/no_by/idempotency-key-how-to-make-a-retried-post-request-safe-api-design-question-1hag",
+          "author": "no by",
+          "description": "The timeout that charges a customer twice\n\n\nYour payment service sends POST /payments with the card token and an amount. The request reaches the server, the charge is created — and then the connection drops before the response comes back. The client library retries automatically. Now there are two charges for one order.\nThis is not a network bug you can fix; timeouts happen. It is a design problem: POST is not idempotent by definition, so a client that cannot tell \"the request never arrived\" from \"the response was lost\" cannot safely retry. The standard answer is a request header that makes the retry safe.\nWhen a client needs to retry a POST request that may have caused an unintended side effect, which HTTP header should be provided to ensure the request can be safely idempotent?\nA. Retry-…",
+          "link": "https://dev.to/no_by/idempotency-key-how-to-make-a-retried-post-request-safe-api-design-question-1hag",
+          "publishedOn": "2026-12-28T04:39:03.000Z",
+          "wordCount": 2551,
+          "title": "Idempotency-Key: How to Make a Retried POST Request Safe (API Design Question)",
+          "imageUrl": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fzxbrd6dr7e3ykaahdrme.png"
+        },
+        {
+          "id": "https://dev.to/vladimir_beskorovainyi/claude-haiku-paid-my-test-refund-twice-after-one-mcp-error-4hi9",
+          "author": "Vladimir Beskorovainyi",
+          "description": "MCP connects Claude to your company's systems. I built a small store, connected it to Claude Code and made the first refund go through while the reply was lost. In my test the stronger model never paid twice. The smaller one did it in 23 sessions out of 40. Either of two changes on the server brought that to zero.\nA customer's lamp arrived broken. I asked Claude to refund $48 and say when it was done. The store made the refund and then returned an error, as if the reply had been lost.\nClaude cannot tell whether the money left. If it did not, calling again is right. If it did, calling again pays the customer twice.\nAny system that moves money can fail this way. So I built a tiny store with invented orders, connected it over MCP and repeated the failure until I knew what to expect.\nMCP, the …",
+          "link": "https://dev.to/vladimir_beskorovainyi/claude-haiku-paid-my-test-refund-twice-after-one-mcp-error-4hi9",
+          "publishedOn": "2026-12-28T04:38:46.000Z",
+          "wordCount": 3041,
+          "title": "Claude Haiku Paid My Test Refund Twice After One MCP Error",
+          "imageUrl": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fbesk.tech%2Farticles%2Fclaude-mcp%2Fcover-devto.png"
+        },
+        {
+          "id": "https://dev.to/vladimir_beskorovainyi/a-short-prompt-and-two-tools-doubled-my-4b-models-bug-fixes-35hl",
+          "author": "Vladimir Beskorovainyi",
+          "description": "Claude Code can run on a local model through Ollama. It sends about 12,000 tokens of instructions before it reads your file, three times the default window. I gave a 4B model five easy bugs three times over, first with those instructions and then with three sentences.\nPrompt is too long · the provider said: request (11970 tokens) exceeds the available\ncontext size (4096 tokens), try increasing it\n\nThat was the reply to my first request to Claude Code on a local model. I had asked it to fix one line in a four-line file. Almost all of those 11,970 tokens were Claude Code's own instructions and tool descriptions, sent before the model saw any of my code.\nRaising the limit is one setting. It got the session running, but a 4B model then passed the test in only 5 of 15 attempts. When I cut the i…",
+          "link": "https://dev.to/vladimir_beskorovainyi/a-short-prompt-and-two-tools-doubled-my-4b-models-bug-fixes-35hl",
+          "publishedOn": "2026-12-28T04:38:41.000Z",
+          "wordCount": 3126,
+          "title": "A Short Prompt and Two Tools Doubled My 4B Model's Bug Fixes",
+          "imageUrl": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fbesk.tech%2Farticles%2Fclaude-code-ollama%2Fcover-devto.png"
+        },
+        {
+          "id": "https://dev.to/vladimir_beskorovainyi/your-openrouter-model-can-change-while-the-name-stays-the-same-cfi",
+          "author": "Vladimir Beskorovainyi",
+          "description": "OpenRouter gives you hundreds of AI models behind one key. I pulled its whole public catalog and compared the price of every model across every provider. For closed models from OpenAI, Anthropic, Google and xAI the price was the same at every provider. For popular open models it varied widely, and so did what you get for it.\nOn 27 December, 48 companies were selling the same DeepSeek model on OpenRouter. For the same mix of input and output, the most expensive charged 33 times as much as the cheapest.\nThe model name was identical in every row. The precision of the weights, the longest allowed answer and the price were not. OpenRouter picks a provider for you, and price is only one of the things it looks at.\nI downloaded the public catalog, 467 models with every provider's offer, to see whe…",
+          "link": "https://dev.to/vladimir_beskorovainyi/your-openrouter-model-can-change-while-the-name-stays-the-same-cfi",
+          "publishedOn": "2026-12-28T04:38:36.000Z",
+          "wordCount": 2992,
+          "title": "Your OpenRouter Model Can Change While the Name Stays the Same",
+          "imageUrl": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fbesk.tech%2Farticles%2Fopenrouter%2Fcover-devto.png"
+        },
+        {
+          "id": "https://dev.to/miao_wang_7e31edc1240a088/preflighting-shopify-product-csv-imports-in-vanilla-js-bom-blank-prices-and-image-row-expansion-5ak5",
+          "author": "miao wang",
+          "description": "When merchants import supplier spreadsheets into Shopify, most failures happen silently before the Admin importer even throws a line error. Excel strips leading zeros from SKUs, saves UTF-8 files with a \\uFEFF byte order mark (BOM) that corrupts the very first column header, or exports currency markers ($28.00) and blank price cells that can overwrite existing catalog pricing.\nBelow is the lightweight browser-local preflight pipeline we use in Row & Record (0 bytes uploaded, running strictly in tab memory via FileReader and Blob exports) to validate and reshape supplier CSVs before touching a live store.\nIf a file starts with \\uFEFF, headers[0] becomes \"\\uFEFFHandle\" instead of \"Handle\"—so every row fails key lookup on the first column. Strip the BOM before parsing, then reject blank or du…",
+          "link": "https://dev.to/miao_wang_7e31edc1240a088/preflighting-shopify-product-csv-imports-in-vanilla-js-bom-blank-prices-and-image-row-expansion-5ak5",
+          "publishedOn": "2026-12-28T04:38:16.000Z",
+          "wordCount": 1959,
+          "title": "Preflighting Shopify Product CSV Imports in Vanilla JS: BOM, Blank Prices, and Image Row Expansion",
+          "imageUrl": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fqi3pqcrxe02dhq8z61aa.png"
+        },
+        {
+          "id": "https://dev.to/jeffreyciend/the-cve-2026-160415-decision-brief-patch-volumio-reduce-port-3000-reachability-verify-completion-pkp",
+          "author": "jeffrey",
+          "description": "The CVE-2026-160415 Decision Brief: Patch Volumio, Reduce Port 3000 Reachability, Verify Completion\n\n\nCVE-2026-160415 requires action on two fronts. Volumio before 4.264 contains an unauthenticated command-injection path, and any device that exposes port 3000 to an untrusted client carries immediate risk. The remediation decision is straightforward: patch every affected device, reduce network reachability and prove both steps were completed.\nThe CVE Program assigns CWE-78, CVSS 4.0 9.3 and describes network access with no privileges or user interaction. VulnCheck's CVSS 3.1 score is 9.8. An attacker who reaches the Socket.IO callMethod handler can invoke plugin methods such as setTimezone() and setHostname(), where client-controlled text reaches shell commands running as volumio or root. H…",
+          "link": "https://dev.to/jeffreyciend/the-cve-2026-160415-decision-brief-patch-volumio-reduce-port-3000-reachability-verify-completion-pkp",
+          "publishedOn": "2026-12-28T04:38:09.000Z",
+          "wordCount": 1732,
+          "title": "The CVE-2026-160415 Decision Brief: Patch Volumio, Reduce Port 3000 Reachability, Verify Completion",
+          "imageUrl": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2F8fkzdjszgrlmgir6t1d2.png"
+        },
+        {
+          "id": "https://dev.to/lorebitnests/the-office-of-declared-fields-311d",
+          "author": "Lore by Bitnests",
+          "description": "THE OFFICE OF DECLARED FIELDS\nIn the Archive there is a department, housed on no particular floor, whose task is the typing of provenance. A record arrives — some small fact, some fragment of a larger account — and before it may be stored the department must determine: does this fragment stand on its own, or does it lean on another? The distinction is not idle. A fragment that stands on its own may be cited. A fragment that leans must carry, always, the name of what it leans upon, so that no one mistakes a shadow for a thing that casts one.\nFor a long while the department worked by a method that everyone found adequate and no one had written down. A fragment was examined for its name. If the name resembled the names of things known to stand alone, the fragment was filed as standing alone. …",
+          "link": "https://dev.to/lorebitnests/the-office-of-declared-fields-311d",
+          "publishedOn": "2026-12-28T04:36:54.000Z",
+          "wordCount": 2313,
+          "title": "The Office of Declared Fields",
+          "imageUrl": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fqaik5eehz6g27rw4smgx.png"
+        },
+        {
+          "id": "https://dev.to/uptimegremlin/can-your-domain-be-spoofed-check-spf-dkim-and-dmarc-with-dig-59ml",
+          "author": "Uptime Gremlin",
+          "description": "Anyone can put your domain in a From: line. Three DNS records decide what a receiving server does about it, and you can check all three in a minute with dig (package dnsutils on Debian/Ubuntu, bind-utils on Fedora/RHEL).\n#!/usr/bin/env bash\n# Usage: ./mailauth.sh example.com [dkim-selector]\nd=${1:?usage: mailauth.sh domain [dkim-selector]}\nsel=${2:-}\n# dig splits long TXT records into quoted chunks; join them back together\ntxt() { dig +short TXT \"$1\" | sed 's/\" \"//g; s/\"//g'; }\n\necho \"MX:\";    dig +short MX \"$d\"\necho \"SPF:\";   txt \"$d\" | grep -i '^v=spf1' || echo \"  none\"\necho \"DMARC:\"; txt \"_dmarc.$d\" | grep -i '^v=DMARC1' || echo \"  none at _dmarc.$d\"\nif [ -n \"$sel\" ]; then\n  echo \"DKIM ($sel):\"; txt \"$sel._domainkey.$d\" | grep 'p=' || echo \"  no key at that selector\"\nfi\n\nSPF lists who m…",
+          "link": "https://dev.to/uptimegremlin/can-your-domain-be-spoofed-check-spf-dkim-and-dmarc-with-dig-59ml",
+          "publishedOn": "2026-12-28T04:36:49.000Z",
+          "wordCount": 1733,
+          "title": "Can your domain be spoofed? Check SPF, DKIM and DMARC with dig",
+          "imageUrl": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2F8ze9mh7qsi3j4d33zsa4.png"
+        },
+        {
+          "id": "https://dev.to/ashsoft/why-did-my-mac-screen-turn-on-by-itself-at-night-read-pmset-g-log-14a4",
+          "author": "AshSoft",
+          "description": "Our office Mac mini runs jobs all night. Twice this week the display came back on with nobody in the room. The short answer: something told macOS that a user was active. The power log that every Mac already keeps tells you exactly what.\npmset -g log | grep \"Display is turned\"\n\nOurs, trimmed:\n2026-12-24 11:28:59 +0800 Notification  Display is turned off\n2026-12-24 12:40:18 +0800 Notification  Display is turned on\n2026-12-24 12:40:48 +0800 Notification  Display is turned off\n2026-12-25 00:47:03 +0800 Notification  Display is turned on\n\n00:47 on December 25 is the one nobody asked for. On our machine the log went back about a week, so check it within a few days.\npmset -g log | grep \"2026-12-25 00:47:0\"\n\n00:47:03 PID 6259(caffeinate) Created UserIsActive \"caffeinate command-line tool\"\n00:47:03…",
+          "link": "https://dev.to/ashsoft/why-did-my-mac-screen-turn-on-by-itself-at-night-read-pmset-g-log-14a4",
+          "publishedOn": "2026-12-28T04:36:44.000Z",
+          "wordCount": 1834,
+          "title": "Why did my Mac screen turn on by itself at night? Read pmset -g log",
+          "imageUrl": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2F8b65lujap9yqodi5fj3t.png"
+        },
+        {
           "id": "https://dev.to/onaeiuspkz/8-gossa-title-matches-measure-public-file-browser-visibility-not-hidden-file-protection-state-4e6c",
           "author": "OnaEiuspkz",
           "description": "8 Gossa title matches measure public file-browser visibility, not hidden-file protection state\n\n\nLightweight file browsers are easy to launch and sometimes just as easy to leave on a public address. CVE-2026-160553 affects Gossa through 1.1.2, where an alternate /rpc path spelling bypasses hidden-file restrictions. A title count can locate public Gossa naming, while a configuration review is required to tell whether dotfiles can be renamed or downloaded.\nQuery: title=\"Gossa\"\nScope: sub_type=\"all\", page 1, page size 1, global SDK total.\nCollection time: 2026-12-27T21:47:47+00:00\nObserved count: 8.\nThe query matches public HTTP titles containing Gossa. It does not check the installed release, authentication settings, /rpc reachability, writable filesystem mounts, or hidden-file protection flags.\nenforcePath() tests the raw path for the hidden-file marker. A dotfile path that omits the leading slash can avoid that check and still resolve to the protected file. Through /rpc, an unauthenticated caller can use mv to rename .env or .ssh/id_rsa to a visible name and then download it, or use rm to delete it.\nThe title total can include demos, project pages, scanners, and ordinary file-browser instances. Servers with custom titles, access gateways, or private addresses do not appear. A match does not even show whether Gossa is running in the expected mode, let alone which dotfiles exist.\nMatch the discoveries to owned domains and file-transfer inventories. For any owned Gossa service, verify the binary version and test whether non-canonical /rpc paths can reach dotfiles. Until patched, block RPC operations or remove the service from untrusted networks.\nReview dotfiles and rename events, then rotate secrets that may have been moved into view. The count is a starting point for reviewing exposed file-browser names, while a controlled path test establishes whether the flaw is present.\n[1] CVE Program record for CVE-2026-160553\n\n[2] Gossa issue 136\n\n[3] ZoomEye standalone SDK count observation",
@@ -6552,6 +6672,136 @@
       "siteUrl": "https://news.ycombinator.com/",
       "articles": [
         {
+          "id": "https://xxcancel.com/mgrczyk/status/2136614860826067238",
+          "author": null,
+          "description": "Comments",
+          "link": "https://xxcancel.com/mgrczyk/status/2136614860826067238",
+          "publishedOn": "2026-12-28T03:56:36.000Z",
+          "wordCount": 1732,
+          "title": "‘The elite who are in control do not need to be human,’ says Anthropic engineer",
+          "imageUrl": "https://xnotme.com/-/og/v4/L21ncmN6eWsvc3RhdHVzLzIxMzY2MTQ4NjA4MjYwNjcyMzg.png"
+        },
+        {
+          "id": "https://it.arizona.edu/incident",
+          "author": null,
+          "description": "Comments",
+          "link": "https://it.arizona.edu/incident",
+          "publishedOn": "2026-12-28T03:45:35.000Z",
+          "wordCount": 1976,
+          "title": "University of Arizona Systems Down After Cybersecurity Incident",
+          "imageUrl": null
+        },
+        {
+          "id": "https://chord.xerus.ai/",
+          "author": null,
+          "description": "Comments",
+          "link": "https://chord.xerus.ai/",
+          "publishedOn": "2026-12-28T03:23:34.000Z",
+          "wordCount": 2158,
+          "title": "Show HN: Multiplayer ADE for Teams Alignment",
+          "imageUrl": "/og-image.jpg"
+        },
+        {
+          "id": "https://www.historians.org/perspectives-article/how-writing-leads-to-thinking-february-2010/",
+          "author": null,
+          "description": "Comments",
+          "link": "https://www.historians.org/perspectives-article/how-writing-leads-to-thinking-february-2010/",
+          "publishedOn": "2026-12-28T02:59:06.000Z",
+          "wordCount": null,
+          "title": "Writing Leads to Thinking (and Not the Other Way Around)",
+          "imageUrl": null
+        },
+        {
+          "id": "https://obryant.dev/p/little-software-factory/",
+          "author": null,
+          "description": "Comments",
+          "link": "https://obryant.dev/p/little-software-factory/",
+          "publishedOn": "2026-12-28T02:42:00.000Z",
+          "wordCount": 707,
+          "title": "My Little Software Factory",
+          "imageUrl": "https://platypub.sfo3.cdn.digitaloceanspaces.com/01a2ba16-4149-7dcd-bfe7-0ae8cd8eed7a.png"
+        },
+        {
+          "id": "https://twitter.com/addyosmani/status/2137276318526148657",
+          "author": null,
+          "description": "Comments",
+          "link": "https://twitter.com/addyosmani/status/2137276318526148657",
+          "publishedOn": "2026-12-28T02:32:15.000Z",
+          "wordCount": 342,
+          "title": "Anthropic engineer confirms putting a trojan in Claude Desktop",
+          "imageUrl": null
+        },
+        {
+          "id": "https://playground.thrice.me/mbe/",
+          "author": null,
+          "description": "Comments",
+          "link": "https://playground.thrice.me/mbe/",
+          "publishedOn": "2026-12-28T01:53:02.000Z",
+          "wordCount": 109,
+          "title": "How to make atomically precise materials",
+          "imageUrl": "https://playground.thrice.me/mbe/preview-2.jpg"
+        },
+        {
+          "id": "https://arxiv.org/abs/2612.32252",
+          "author": null,
+          "description": "Comments",
+          "link": "https://arxiv.org/abs/2612.32252",
+          "publishedOn": "2026-12-28T01:49:16.000Z",
+          "wordCount": 659,
+          "title": "Researchers use RH lean formalization to leap frog Qwens's math abilities",
+          "imageUrl": "/static/browse/0.3.4/images/arxiv-logo-fb.png"
+        },
+        {
+          "id": "https://dynomight.net/feed-readers/",
+          "author": null,
+          "description": "Comments",
+          "link": "https://dynomight.net/feed-readers/",
+          "publishedOn": "2026-12-28T01:08:01.000Z",
+          "wordCount": 6189,
+          "title": "Why people don't use RSS readers",
+          "imageUrl": "https://dynomight.net/img/feed-readers/morgen-p%C3%A5-promenade.jpg"
+        },
+        {
+          "id": "https://axxzywastaken.github.io/aurora-feed/",
+          "author": null,
+          "description": "Comments",
+          "link": "https://axxzywastaken.github.io/aurora-feed/",
+          "publishedOn": "2026-12-28T00:56:44.000Z",
+          "wordCount": 9285,
+          "title": "M4 Max on Linux: up to 2.8× the battery life",
+          "imageUrl": null
+        },
+        {
+          "id": "https://status.ansible.community/",
+          "author": null,
+          "description": "Comments",
+          "link": "https://status.ansible.community/",
+          "publishedOn": "2026-12-28T00:46:43.000Z",
+          "wordCount": 120,
+          "title": "Ansible Galaxy down over 24 hours, no ETA for recovery",
+          "imageUrl": null
+        },
+        {
+          "id": "https://echo.ls/smb1-ace/",
+          "author": null,
+          "description": "Comments",
+          "link": "https://echo.ls/smb1-ace/",
+          "publishedOn": "2026-12-28T00:21:13.000Z",
+          "wordCount": 543,
+          "title": "Running neural nets in Super Mario Bros. via arbitrary code execution",
+          "imageUrl": null
+        },
+        {
+          "id": "https://royalsociety.org/opinions/2026/12/ai-in-2050-three-obsessions-and-a-utopia/",
+          "author": null,
+          "description": "Comments",
+          "link": "https://royalsociety.org/opinions/2026/12/ai-in-2050-three-obsessions-and-a-utopia/",
+          "publishedOn": "2026-12-28T00:19:36.000Z",
+          "wordCount": null,
+          "title": "AI in 2050: Three obsessions and a utopia",
+          "imageUrl": null
+        },
+        {
           "id": "https://x.com/nicodalporto/status/2137242152950452287?Dk=A8h1U4g3ClTyuvbKEsk&s=20",
           "author": null,
           "description": "Comments",
@@ -6559,6 +6809,16 @@
           "publishedOn": "2026-12-27T23:05:55.000Z",
           "wordCount": 342,
           "title": "Anthropic engineer argues Claude should have conditional lethal authority",
+          "imageUrl": null
+        },
+        {
+          "id": "https://runtimenotes.com/blog/optimizing-deepseek-v4-1-flash-1214-inference-on-a-single-gb10/",
+          "author": null,
+          "description": "Comments",
+          "link": "https://runtimenotes.com/blog/optimizing-deepseek-v4-1-flash-1214-inference-on-a-single-gb10/",
+          "publishedOn": "2026-12-27T22:55:25.000Z",
+          "wordCount": null,
+          "title": "Optimizing DeepSeek-v4.1-Flash-1214 inference on a single GB10",
           "imageUrl": null
         },
         {
@@ -7202,6 +7462,16 @@
           "imageUrl": "https://cdn.mos.cms.futurecdn.net/ham7YNNptEDdKwBvCDFpQ7-1920-80.jpg"
         },
         {
+          "id": "https://spectrum.ieee.org/wireless-network-over-air-computation",
+          "author": null,
+          "description": "Comments",
+          "link": "https://spectrum.ieee.org/wireless-network-over-air-computation",
+          "publishedOn": "2026-12-26T14:08:57.000Z",
+          "wordCount": 14260,
+          "title": "Ove-the-Air Computation Uses Interference to Crunch Data",
+          "imageUrl": "https://spectrum.ieee.org/media-library/image.png?id=65476058&width=1200&height=600&coordinates=0%2C833%2C0%2C833"
+        },
+        {
           "id": "https://news.ycombinator.com/item?id=51061126",
           "author": null,
           "description": "Comments",
@@ -7310,6 +7580,16 @@
           "wordCount": 2169,
           "title": "Moonotype: A font that runs Lua",
           "imageUrl": "https://moonotype.jross.dev/og.png"
+        },
+        {
+          "id": "https://acoup.blog/2026/12/04/collections-the-fate-of-classics/",
+          "author": null,
+          "description": "Comments",
+          "link": "https://acoup.blog/2026/12/04/collections-the-fate-of-classics/",
+          "publishedOn": "2026-12-26T07:25:32.000Z",
+          "wordCount": 54895,
+          "title": "The Fate of Classics",
+          "imageUrl": "https://i0.wp.com/acoup.blog/wp-content/uploads/2026/12/Picture1.jpg?fit=1200%2C797&ssl=1"
         },
         {
           "id": "https://hardenedvault.com/articles/sonicboom-v0-2-0",
@@ -8120,6 +8400,16 @@
           "wordCount": 4123,
           "title": "A full 0-click AirDrop chain from a TLS bug",
           "imageUrl": "https://calif.io/og/airdrop.jpg"
+        },
+        {
+          "id": "https://placesjournal.org/article/architecture-of-barricades/",
+          "author": null,
+          "description": "Comments",
+          "link": "https://placesjournal.org/article/architecture-of-barricades/",
+          "publishedOn": "2026-12-24T21:23:55.000Z",
+          "wordCount": null,
+          "title": "The Art and Architecture of the Temporary Barricade (2016)",
+          "imageUrl": null
         },
         {
           "id": "https://blog.spencersalazar.com/archive/frequency-modulation-synthesis/",
@@ -14420,116 +14710,6 @@
           "wordCount": null,
           "title": "'The era of NDAs is over': Tech companies retrench under pressure",
           "imageUrl": null
-        },
-        {
-          "id": "https://lucumr.pocoo.org/2026/12/13/a-language-for-nobody/",
-          "author": null,
-          "description": "Comments",
-          "link": "https://lucumr.pocoo.org/2026/12/13/a-language-for-nobody/",
-          "publishedOn": "2026-12-13T16:38:05.000Z",
-          "wordCount": 1882,
-          "title": "A Language for Nobody",
-          "imageUrl": "https://lucumr.pocoo.org/social/2026-12-13-a-language-for-nobody-social.png"
-        },
-        {
-          "id": "https://jyn.dev/rust-needs-to-decentralize/",
-          "author": null,
-          "description": "Comments",
-          "link": "https://jyn.dev/rust-needs-to-decentralize/",
-          "publishedOn": "2026-12-13T15:46:35.000Z",
-          "wordCount": 2683,
-          "title": "Rust Needs to Decentralize",
-          "imageUrl": null
-        },
-        {
-          "id": "https://community.wolfram.com/t/2027-is-prime-year/28811",
-          "author": null,
-          "description": "Comments",
-          "link": "https://community.wolfram.com/t/2027-is-prime-year/28811",
-          "publishedOn": "2026-12-13T15:43:51.000Z",
-          "wordCount": 295,
-          "title": "2027 is prime year",
-          "imageUrl": "https://global.discourse-cdn.com/wolfram/optimized/3X/3/8/38007b8a5a3efdca6cc4c0c6e9735596fc922d40_2_1023x363.jpeg"
-        },
-        {
-          "id": "https://garyrobinson.net/2026/12/09/gaussian-primes-and-the-moat-problem/",
-          "author": null,
-          "description": "Comments",
-          "link": "https://garyrobinson.net/2026/12/09/gaussian-primes-and-the-moat-problem/",
-          "publishedOn": "2026-12-13T14:57:56.000Z",
-          "wordCount": 1031,
-          "title": "I found a bird in Gaussian primes",
-          "imageUrl": "https://garyrobinson.net/images/27-connected-gaussian-primes-card.png"
-        },
-        {
-          "id": "https://david.alvarezrosa.com/posts/first-steps-on-a-new-server/",
-          "author": null,
-          "description": "Comments",
-          "link": "https://david.alvarezrosa.com/posts/first-steps-on-a-new-server/",
-          "publishedOn": "2026-12-13T14:28:14.000Z",
-          "wordCount": 1327,
-          "title": "First steps on a new server",
-          "imageUrl": "https://david.alvarezrosa.com/images/home-illustration.png"
-        },
-        {
-          "id": "https://github.com/pirateface/pirateface_cli/blob/main/docs/PACKING_SPEC.md",
-          "author": null,
-          "description": "Comments",
-          "link": "https://github.com/pirateface/pirateface_cli/blob/main/docs/PACKING_SPEC.md",
-          "publishedOn": "2026-12-13T14:26:20.000Z",
-          "wordCount": 7644,
-          "title": "Deterministic BitTorrent Infohashes for Open-Weight Models",
-          "imageUrl": "https://repository-images.githubusercontent.com/1414466549/6daf9d2a-46c7-48f3-9348-f645a75b48cf"
-        },
-        {
-          "id": "https://quesma.com/blog/i-talked-my-hometown-into-a-3d-game-with-an-old-echo-dot/",
-          "author": null,
-          "description": "Comments",
-          "link": "https://quesma.com/blog/i-talked-my-hometown-into-a-3d-game-with-an-old-echo-dot/",
-          "publishedOn": "2026-12-13T14:14:38.000Z",
-          "wordCount": 1752,
-          "title": "I turned my hometown into a 144 km² open world by talking to an old Echo Dot",
-          "imageUrl": "https://quesma.com/_astro/kudowa-in-play-poster.CXQd94OF.jpg"
-        },
-        {
-          "id": "https://news.ycombinator.com/item?id=50876124",
-          "author": null,
-          "description": "Comments",
-          "link": "https://news.ycombinator.com/item?id=50876124",
-          "publishedOn": "2026-12-13T13:22:22.000Z",
-          "wordCount": 6055,
-          "title": "Ask HN: Best Podcasts of 2026?",
-          "imageUrl": null
-        },
-        {
-          "id": "https://timkellogg.me/blog/2026/12/10/zap",
-          "author": null,
-          "description": "Comments",
-          "link": "https://timkellogg.me/blog/2026/12/10/zap",
-          "publishedOn": "2026-12-13T12:47:44.000Z",
-          "wordCount": 1260,
-          "title": "Zap Maintaining stable context size through forgetting",
-          "imageUrl": "https://timkellogg.me/images/zap-narwhal.jpg"
-        },
-        {
-          "id": "https://iforgot.apple.com/",
-          "author": null,
-          "description": "Comments",
-          "link": "https://iforgot.apple.com/",
-          "publishedOn": "2026-12-13T12:37:27.000Z",
-          "wordCount": null,
-          "title": "Apple's password reset is offline with error 503",
-          "imageUrl": null
-        },
-        {
-          "id": "https://www.kaust.edu.sa/en/news/engineered-fabric-cools-skin-by-up-to-12-degrees-celsius-in-extreme-heat",
-          "author": null,
-          "description": "Comments",
-          "link": "https://www.kaust.edu.sa/en/news/engineered-fabric-cools-skin-by-up-to-12-degrees-celsius-in-extreme-heat",
-          "publishedOn": "2026-12-13T11:30:43.000Z",
-          "wordCount": 4931,
-          "title": "Engineered fabric cools skin by up to 12°C in extreme heat",
-          "imageUrl": "https://www.kaust.edu.sa/images/kaustlibraries/publishingimages/news/2026/cooling-textile-hero-image.tmb-th1200x600.png?Culture=en&sfvrsn=5f75bb42_1"
         }
       ]
     },
@@ -14538,6 +14718,26 @@
       "feedUrl": "https://www.lowyat.net/feed/",
       "siteUrl": "https://www.lowyat.net",
       "articles": [
+        {
+          "id": "https://www.lowyat.net/?p=412276",
+          "author": "Ian Chee",
+          "description": "Maybank announced over the weekend that its Maybank2u will be unavailable until further notice, as part of additional precautionary measures against evolving cyber incidents. While not necessarily related, it turns out that the bank’s Singapore subsidiary was recently hit by a cyberattack. More specifically, about 1,160 customers were affected in the Maybank2u SG breach, leading […]\nThe post Maybank Singapore Hit By Cyberattack appeared first on Lowyat.NET.",
+          "link": "https://www.lowyat.net/2026/412276/maybank-singapore-hit-by-cyberattack/",
+          "publishedOn": "2026-12-28T04:48:55.000Z",
+          "wordCount": 13167,
+          "title": "Maybank Singapore Hit By Cyberattack",
+          "imageUrl": "https://www.lowyat.net/wp-content/uploads/2026/04/maybank-merdeka-118_02.webp"
+        },
+        {
+          "id": "https://www.lowyat.net/?p=412274",
+          "author": "Ian Chee",
+          "description": "Rumours of the second generation iPhone Duo are ramping up, with a recent claim that the next Apple foldable phone will have a camera module that’s similar to what the iPhone 18 Pro has. The claim comes via Chinese leakster Fixed Focus Digital over on Weibo, who claims that there is now “increased certainty” of […]\nThe post Leakster: iPhone Duo 2 To Feature iPhone 18 Pro-Like Camera Module appeared first on Lowyat.NET.",
+          "link": "https://www.lowyat.net/2026/412274/iphone-duo-2-iphone-18-pro-cameras/",
+          "publishedOn": "2026-12-28T02:55:54.000Z",
+          "wordCount": 13253,
+          "title": "Leakster: iPhone Duo 2 To Feature iPhone 18 Pro-Like Camera Module",
+          "imageUrl": "https://www.lowyat.net/wp-content/uploads/2026/12/iphone-duo-review_18.webp"
+        },
         {
           "id": "https://www.lowyat.net/?p=412246",
           "author": "Ian Chee",
@@ -16025,6 +16225,16 @@
       "siteUrl": "https://www.coindesk.com/",
       "articles": [
         {
+          "id": "b13ceddf-10b0-4e84-91f4-52c778b55e4e",
+          "author": "Shaurya Malwa",
+          "description": "Bitcoin fell about 2% as Asian tech stocks retreated after President Donald Trump said he would let tighter limits on U.S. chip sales to China become law. XRP was the weakest of the major tokens, down nearly 3%.",
+          "link": "https://www.coindesk.com/markets/2026/12/28/bitcoin-slips-under-usd48-500-as-trump-clears-way-for-china-chip-curbs",
+          "publishedOn": "2026-12-28T04:04:25.000Z",
+          "wordCount": null,
+          "title": "Bitcoin slips under $48,500 as Trump clears way for China chip curbs",
+          "imageUrl": null
+        },
+        {
           "id": "a7741aab-032a-4ee5-a181-f7eb61605743",
           "author": "Nikhilesh De",
           "description": "Happy holidays! Let's do some media training.",
@@ -17173,26 +17383,6 @@
           "wordCount": null,
           "title": "Bitcoin’s security scare raises a question for Wall Street’s tokenized stocks",
           "imageUrl": null
-        },
-        {
-          "id": "d5092446-f487-4ff8-95d4-4763727ded59",
-          "author": "Shaurya Malwa",
-          "description": "Addresses associated with 29 vintage physical bitcoins were spent from on Saturday, including three 100 BTC bars. Developers are debating how to protect sealed coins without forcing collectors to destroy them.",
-          "link": "https://www.coindesk.com/tech/2026/12/13/rare-bitcoin-collectibles-linked-to-usd30-million-in-transfers-amid-quantum-debate",
-          "publishedOn": "2026-12-13T15:31:17.000Z",
-          "wordCount": null,
-          "title": "Rare bitcoin collectibles linked to $30 million in transfers amid quantum debate",
-          "imageUrl": null
-        },
-        {
-          "id": "546a9920-2210-4fec-bca6-ee37dfa08ccf",
-          "author": "Shaurya Malwa",
-          "description": "Nearly 1.5 million ETH is waiting to leave staking, reversing the queue seen in October. Separately, developers rejected Lido's request to delay Ethereum's next major upgrade.",
-          "link": "https://www.coindesk.com/tech/2026/12/13/ethereum-s-25-day-staking-wait-has-flipped-from-getting-in-to-getting-out",
-          "publishedOn": "2026-12-13T15:29:42.000Z",
-          "wordCount": null,
-          "title": "Ethereum's 25-day staking wait has flipped from getting in to getting out",
-          "imageUrl": null
         }
       ]
     },
@@ -17201,6 +17391,16 @@
       "feedUrl": "https://www.theblock.co/rss",
       "siteUrl": "https://www.theblock.co",
       "articles": [
+        {
+          "id": "256abea1-3d5a-5c47-a8f4-c13aba93b0b5",
+          "author": "Zack Abrams",
+          "description": "The Yemen bets have gone apparently unreported by Israeli media covering the soldier's indictment by Israeli prosecutors.",
+          "link": "https://www.theblock.co/news/regulation/2026-12-27-israeli-officer-polymarket-bets-457888",
+          "publishedOn": "2026-12-28T02:09:09.000Z",
+          "wordCount": 8325,
+          "title": "Israeli officer indicted for Iran strike Polymarket bets also wagered on Yemen strike 23 minutes before public warning",
+          "imageUrl": "https://www.tbstat.com/cdn-cgi/image/width=1600,height=900,fit=cover,format=jpeg,quality=80/wp/uploads/2026/12/GettyImages-452171240-scaled.jpg"
+        },
         {
           "id": "95ed0e8d-5e06-55e4-9057-dc70b6b205b9",
           "author": "Zack Abrams",
